@@ -1,0 +1,580 @@
+name: Unofficial All-Platform Build
+
+on:
+  # A push to main and a manual run only build every platform and keep the builds as
+  # artifacts. The unofficial release is published only from a manual run on main with
+  # "publish" ticked: releases are made on purpose, never by a merge.
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the builds as the unofficial pre-release (main only)"
+        type: boolean
+        default: false
+  push:
+    branches:
+      - main
+    paths:
+      - "Assets/**"
+      - "Packages/**"
+      - "ProjectSettings/**"
+      - ".github/workflows/unofficial-build.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: unofficial-all-platforms-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: ${{ matrix.label }}
+    runs-on: [self-hosted, trusted]
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - targetPlatform: StandaloneLinux64
+            label: Linux x86_64
+            packageName: JANGS-Linux-x86_64
+
+    steps:
+      - name: Restore workspace ownership
+        if: runner.environment == 'self-hosted'
+        shell: bash
+        run: |
+          # Self-hosted workspaces persist between jobs; fix files left by an earlier Unity container.
+          work="$(readlink -f "$RUNNER_WORKSPACE/..")"
+          # Rootless Docker maps the container's root to the runner user, so chown to 0:0 there.
+          owner="$(id -u):$(id -g)"; case "$(docker info --format '{{.SecurityOptions}}')" in *rootless*) owner=0:0 ;; esac
+          docker run --rm -v "$work:/w" alpine:3.20 chown -R "$owner" /w
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # Keep Unity's Library folder between jobs on this runner instead of
+          # restoring it from the GitHub cache; the next step removes everything else.
+          clean: false
+
+      - name: Remove untracked files except Unity Library
+        shell: bash
+        run: git clean -ffdx -e /Library
+
+      - name: Verify Unity CI secrets
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=0
+          for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Compile the Linux player to machine code (IL2CPP)
+        if: matrix.targetPlatform == 'StandaloneLinux64'
+        shell: bash
+        run: |
+          # The simulation runs about twice as fast as under Mono's JIT. The Windows player is
+          # compiled the same way, on GitHub's Windows machine (the Windows job below).
+          settings=ProjectSettings/ProjectSettings.asset
+          perl -0pi -e 's/(\n  scriptingBackend:\n    Standalone: )\d/${1}1/; s/(\n  il2cppCompilerConfiguration:\n    Standalone: )\d/${1}2/; s/(\n  il2cppCodeGeneration:\n    Standalone: )\d/${1}0/' "$settings"
+          grep -A1 -E '^  (scriptingBackend|il2cppCompilerConfiguration|il2cppCodeGeneration):' "$settings"
+          grep -A1 '^  scriptingBackend:' "$settings" | grep -q 'Standalone: 1'
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          targetPlatform: ${{ matrix.targetPlatform }}
+          buildName: JANGS
+          buildsPath: build
+          # the Linux job edits ProjectSettings.asset just before (IL2CPP)
+          allowDirtyBuild: true
+
+      - name: Package build
+        shell: bash
+        run: |
+          set -euo pipefail
+          build_dir="build/${{ matrix.targetPlatform }}"
+          if [ ! -d "$build_dir" ]; then
+            echo "::error::Expected build directory not found: $build_dir"
+            find build -maxdepth 3 -type f -print || true
+            exit 1
+          fi
+          # tar keeps the Linux executable bit; the publish job turns it into the release zip.
+          # IL2CPP leaves its debug files next to the player; they are not part of the game.
+          tar -C "$build_dir" --exclude='./*_BackUpThisFolder_ButDontShipItWithYourGame' -cf "$GITHUB_WORKSPACE/${{ matrix.packageName }}.tar" .
+
+      - name: Upload packaged build
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.packageName }}
+          path: ${{ matrix.packageName }}.tar
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Restore workspace ownership
+        if: always() && runner.environment == 'self-hosted'
+        shell: bash
+        run: |
+          # Unity runs in Docker as root and also writes into the action's own folder under
+          # _work/_actions, which the runner must delete before the next job can start.
+          work="$(readlink -f "$RUNNER_WORKSPACE/..")"
+          # Rootless Docker maps the container's root to the runner user, so chown to 0:0 there.
+          owner="$(id -u):$(id -g)"; case "$(docker info --format '{{.SecurityOptions}}')" in *rootless*) owner=0:0 ;; esac
+          docker run --rm -v "$work:/w" alpine:3.20 chown -R "$owner" /w
+
+  # Windows with IL2CPP: machine code instead of Mono's JIT, so the simulation runs faster.
+  # Unity builds a Windows IL2CPP player only on Windows, so this one job runs on GitHub's
+  # Windows machine (free for a public repository); everything else stays on the self-hosted
+  # runners. game-ci's Windows image cannot activate a Personal licence, so Unity is installed
+  # here straight from Unity's servers and activated with the same secrets as the Linux builds.
+  windows:
+    name: Windows x64
+    runs-on: windows-2022
+    timeout-minutes: 90
+
+    steps:
+      - name: Keep line endings as in the repository
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Unity with Windows IL2CPP support
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # The editor of ProjectSettings/ProjectVersion.txt, e.g. "6000.0.46f1 (fb93bc360d3a)".
+          $m = Select-String -Path ProjectSettings/ProjectVersion.txt -Pattern 'm_EditorVersionWithRevision: (\S+) \((\w+)\)'
+          $version = $m.Matches[0].Groups[1].Value
+          $changeset = $m.Matches[0].Groups[2].Value
+          $base = "https://download.unity3d.com/download_unity/$changeset"
+          $root = "C:\Unity\$version"
+          $editor = Join-Path $env:RUNNER_TEMP 'UnitySetup.exe'
+          $il2cpp = Join-Path $env:RUNNER_TEMP 'UnityIl2cpp.exe'
+          curl.exe -fsSL --retry 3 -o $editor "$base/Windows64EditorInstaller/UnitySetup64-$version.exe"
+          curl.exe -fsSL --retry 3 -o $il2cpp "$base/TargetSupportInstaller/UnitySetup-Windows-IL2CPP-Support-for-Editor-$version.exe"
+          Start-Process -Wait -FilePath $editor -ArgumentList '/S', "/D=$root"
+          Start-Process -Wait -FilePath $il2cpp -ArgumentList '/S', "/D=$root"
+          Remove-Item $editor, $il2cpp
+          if (-not (Test-Path "$root\Editor\Unity.exe")) { throw "Unity $version was not installed" }
+          Get-ChildItem "$root\Editor\Data\PlaybackEngines\windowsstandalonesupport\Variations" | Select-Object -ExpandProperty Name
+          "UNITY_EXE=$root\Editor\Unity.exe" >> $env:GITHUB_ENV
+
+      - name: Activate Unity
+        shell: pwsh
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          foreach ($name in 'UNITY_LICENSE', 'UNITY_EMAIL', 'UNITY_PASSWORD') {
+            if (-not (Get-Item "env:$name" -ErrorAction SilentlyContinue).Value) { Write-Output "::error::Missing GitHub Actions secret: $name"; exit 1 }
+          }
+          # A Personal licence is activated with its serial and the account, the way game-ci does
+          # it on Linux. The licence file carries the serial in DeveloperData (base64, after 4 bytes).
+          $m = [regex]::Match($env:UNITY_LICENSE, '<DeveloperData Value="([^"]+)"')
+          if (-not $m.Success) { Write-Output "::error::No serial in UNITY_LICENSE"; exit 1 }
+          $serial = [Text.Encoding]::ASCII.GetString([Convert]::FromBase64String($m.Groups[1].Value)).Substring(4)
+          Write-Output "::add-mask::$serial"
+          $log = Join-Path $env:RUNNER_TEMP 'unity-activate.log'
+          for ($try = 1; $try -le 3; $try++) {
+            # Piped so PowerShell waits for Unity, a windowed program.
+            & $env:UNITY_EXE -batchmode -quit -nographics -serial $serial -username $env:UNITY_EMAIL -password $env:UNITY_PASSWORD -logFile $log | Out-Null
+            $code = $LASTEXITCODE
+            Select-String -Path $log -Pattern 'Licensing::Client\] (Successfully|Error)|activat' | Select-Object -Last 15 | ForEach-Object { $_.Line }
+            if ($code -eq 0) { Write-Output "Unity activated"; exit 0 }
+            Write-Output "::warning::Activation failed (exit code $code), try $try"
+            Start-Sleep -Seconds (15 * $try)
+          }
+          exit 1
+
+      - name: Compile the Windows player to machine code (IL2CPP)
+        shell: bash
+        run: |
+          settings=ProjectSettings/ProjectSettings.asset
+          perl -0pi -e 's/(\r?\n  scriptingBackend:\r?\n    Standalone: )\d/${1}1/; s/(\r?\n  il2cppCompilerConfiguration:\r?\n    Standalone: )\d/${1}2/; s/(\r?\n  il2cppCodeGeneration:\r?\n    Standalone: )\d/${1}0/' "$settings"
+          grep -A1 -E '^  (scriptingBackend|il2cppCompilerConfiguration|il2cppCodeGeneration):' "$settings"
+          grep -A1 '^  scriptingBackend:' "$settings" | grep -q 'Standalone: 1'
+
+      - name: Build with Unity
+        shell: pwsh
+        run: |
+          $out = Join-Path $PWD 'build\StandaloneWindows64\JANGS.exe'
+          $log = Join-Path $PWD 'unity-build.log'
+          $unity = Start-Process -Wait -PassThru -NoNewWindow -FilePath $env:UNITY_EXE -ArgumentList `
+            '-batchmode', '-quit', '-nographics', '-projectPath', "`"$PWD`"", '-buildTarget', 'Win64', `
+            '-buildWindows64Player', "`"$out`"", '-logFile', "`"$log`""
+          Select-String -Path $log -Pattern 'error CS|Build Finished|Build completed|Exiting batchmode|licen' | Select-Object -Last 40 | ForEach-Object { $_.Line }
+          if ($unity.ExitCode -ne 0 -or -not (Test-Path $out)) {
+            Get-Content $log -Tail 150
+            Write-Output "::error::Unity build failed (exit code $($unity.ExitCode))"
+            exit 1
+          }
+
+      - name: Speed test
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          # The example projects on the processor, steps per second (Settings > Speed test).
+          $report = Join-Path $env:RUNNER_TEMP 'speed.txt'
+          $game = Start-Process -PassThru -FilePath build\StandaloneWindows64\JANGS.exe -ArgumentList '-batchmode', '-speed-test', "`"$report`""
+          if (-not $game.WaitForExit(600000)) { $game.Kill(); throw "The speed test did not finish" }
+          Get-Content $report
+
+      - name: Package build
+        shell: bash
+        run: |
+          set -euo pipefail
+          # IL2CPP leaves its debug files next to the player; they are not part of the game.
+          tar -C build/StandaloneWindows64 --exclude='./*_BackUpThisFolder_ButDontShipItWithYourGame' -cf JANGS-Windows-x64.tar .
+          tar -tf JANGS-Windows-x64.tar | head -20
+
+      - name: Upload packaged build
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-JANGS-Windows-x64
+          path: JANGS-Windows-x64.tar
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload the Unity log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-log-windows
+          path: unity-build.log
+          retention-days: 7
+
+      - name: Return the Unity licence
+        if: always()
+        shell: pwsh
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          # Frees this machine's activation, as game-ci does after its builds.
+          if (-not $env:UNITY_EXE) { exit 0 }
+          $log = Join-Path $env:RUNNER_TEMP 'unity-return.log'
+          & $env:UNITY_EXE -batchmode -quit -nographics -returnlicense -username $env:UNITY_EMAIL -password $env:UNITY_PASSWORD -logFile $log | Out-Null
+          Write-Output "Return exit code: $LASTEXITCODE"
+
+  android:
+    name: Android ARM64
+    runs-on: [self-hosted, trusted]
+    timeout-minutes: 80
+
+    steps:
+      - name: Restore workspace ownership
+        if: runner.environment == 'self-hosted'
+        shell: bash
+        run: |
+          # Self-hosted workspaces persist between jobs; fix files left by an earlier Unity container.
+          work="$(readlink -f "$RUNNER_WORKSPACE/..")"
+          # Rootless Docker maps the container's root to the runner user, so chown to 0:0 there.
+          owner="$(id -u):$(id -g)"; case "$(docker info --format '{{.SecurityOptions}}')" in *rootless*) owner=0:0 ;; esac
+          docker run --rm -v "$work:/w" alpine:3.20 chown -R "$owner" /w
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # Keep Unity's Library folder between jobs on this runner instead of
+          # restoring it from the GitHub cache; the next step removes everything else.
+          clean: false
+          # The full history: the version code below counts its commits.
+          fetch-depth: 0
+
+      - name: Remove untracked files except Unity Library
+        shell: bash
+        run: git clean -ffdx -e /Library
+
+      - name: Verify Unity CI secrets
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=0
+          for name in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Verify Android signing secrets
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          ANDROID_KEYALIAS_NAME: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          ANDROID_KEYALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+        run: |
+          # Every APK is signed with the JANGS release key, so one installs over another.
+          # Unity's debug key would make Android refuse to update the installed app.
+          missing=0
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASS ANDROID_KEYALIAS_NAME ANDROID_KEYALIAS_PASS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name (the Android release key, see CONTRIBUTING.md)"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Android version code
+        id: version_code
+        shell: bash
+        run: |
+          # The number of commits on the branch: it grows with every release and every
+          # unofficial build, so Android always accepts the newer APK as an update.
+          echo "code=$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Build Android APK
+        id: android_build_primary
+        continue-on-error: true
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          targetPlatform: Android
+          androidExportType: androidPackage
+          androidKeystoreName: jangs.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+          androidVersionCode: ${{ steps.version_code.outputs.code }}
+          buildName: JANGS
+          buildsPath: build
+
+      - name: Clean transient Unity build state after failure
+        if: steps.android_build_primary.outcome == 'failure'
+        shell: bash
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/w" -w /w alpine:3.20 rm -rf Library/Bee Library/BuildCache build
+          # The failed build leaves files behind (the decoded keystore, Assets/Editor, changed
+          # ProjectSettings), and unity-builder refuses to build again on a dirty checkout.
+          # Unity writes them as root, so hand them back to the runner user first.
+          # Rootless Docker maps the container's root to the runner user, so chown to 0:0 there.
+          owner="$(id -u):$(id -g)"; case "$(docker info --format '{{.SecurityOptions}}')" in *rootless*) owner=0:0 ;; esac
+          docker run --rm -v "$GITHUB_WORKSPACE:/w" alpine:3.20 chown -R "$owner" /w
+          git checkout -- .
+          git clean -fd
+          git status --short
+          mkdir -p build
+
+      - name: Retry Android APK build once
+        if: steps.android_build_primary.outcome == 'failure'
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          targetPlatform: Android
+          androidExportType: androidPackage
+          androidKeystoreName: jangs.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
+          androidVersionCode: ${{ steps.version_code.outputs.code }}
+          buildName: JANGS
+          buildsPath: build
+
+      - name: Collect APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="$(find build -type f -name '*.apk' -print -quit)"
+          if [ -z "$apk" ]; then
+            echo "::error::Android APK not found"
+            find build -maxdepth 4 -type f -print || true
+            exit 1
+          fi
+          cp "$apk" JANGS-Android-arm64.apk
+          ls -lh JANGS-Android-arm64.apk
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-JANGS-Android-arm64
+          path: JANGS-Android-arm64.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Restore workspace ownership
+        if: always() && runner.environment == 'self-hosted'
+        shell: bash
+        run: |
+          # Unity runs in Docker as root and also writes into the action's own folder under
+          # _work/_actions, which the runner must delete before the next job can start.
+          work="$(readlink -f "$RUNNER_WORKSPACE/..")"
+          # Rootless Docker maps the container's root to the runner user, so chown to 0:0 there.
+          owner="$(id -u):$(id -g)"; case "$(docker info --format '{{.SecurityOptions}}')" in *rootless*) owner=0:0 ;; esac
+          docker run --rm -v "$work:/w" alpine:3.20 chown -R "$owner" /w
+
+      - name: Remove the signing key from the runner
+        if: always()
+        shell: bash
+        run: |
+          # unity-builder writes the decoded keystore into the project folder.
+          find . -maxdepth 2 -name 'jangs.keystore' -print -delete || true
+
+  # The WebGL editor image is large; the runners' Docker keeps its images on the RAID array
+  # (/mnt/raid/github-runners-docker), so it no longer fills the system disk.
+  webgl:
+    name: WebGL (browser)
+    runs-on: [self-hosted, trusted]
+    timeout-minutes: 90
+
+    steps:
+      - name: Restore workspace ownership
+        shell: bash
+        run: |
+          # Self-hosted workspaces persist between jobs; fix files left by an earlier Unity container.
+          work="$(readlink -f "$RUNNER_WORKSPACE/..")"
+          # Rootless Docker maps the container's root to the runner user, so chown to 0:0 there.
+          owner="$(id -u):$(id -g)"; case "$(docker info --format '{{.SecurityOptions}}')" in *rootless*) owner=0:0 ;; esac
+          docker run --rm -v "$work:/w" alpine:3.20 chown -R "$owner" /w
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # Keep Unity's Library folder between jobs on this runner instead of
+          # restoring it from the GitHub cache; the next step removes everything else.
+          clean: false
+
+      - name: Remove untracked files except Unity Library
+        shell: bash
+        run: git clean -ffdx -e /Library
+
+      - name: Build with Unity
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4.8.2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: auto
+          targetPlatform: WebGL
+          buildName: JANGS
+          buildsPath: build
+
+      - name: Package build
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -C build/WebGL -cf "$GITHUB_WORKSPACE/JANGS-WebGL.tar" .
+
+      - name: Upload packaged build
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-JANGS-WebGL
+          path: JANGS-WebGL.tar
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Restore workspace ownership
+        if: always()
+        shell: bash
+        run: |
+          # Unity runs in Docker and also writes into the action's own folder under
+          # _work/_actions, which the runner must delete before the next job can start.
+          work="$(readlink -f "$RUNNER_WORKSPACE/..")"
+          # Rootless Docker maps the container's root to the runner user, so chown to 0:0 there.
+          owner="$(id -u):$(id -g)"; case "$(docker info --format '{{.SecurityOptions}}')" in *rootless*) owner=0:0 ;; esac
+          docker run --rm -v "$work:/w" alpine:3.20 chown -R "$owner" /w
+
+  release:
+    name: Publish one unofficial release
+    runs-on: [self-hosted, trusted]
+    needs: [desktop, windows, android, webgl]
+    # Only a manual run on main with "publish" ticked releases (see the top of the file).
+    # WebGL is experimental: a failed WebGL build must not block the other platforms.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main' && !cancelled() && needs.desktop.result == 'success' && needs.windows.result == 'success' && needs.android.result == 'success' }}
+
+    steps:
+      - name: Download all builds
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Package desktop builds
+        shell: bash
+        run: |
+          set -euo pipefail
+          for archive in release-assets/*.tar; do
+            name="$(basename "$archive" .tar)"
+            mkdir -p "unpacked/$name"
+            tar -xf "$archive" -C "unpacked/$name"
+            (cd "unpacked/$name" && zip -qr "$GITHUB_WORKSPACE/release-assets/$name.zip" .)
+            rm "$archive"
+          done
+
+      - name: Publish all platforms together
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: android-unofficial
+          TITLE: JANGS — Unofficial
+          NOTES: Unofficial development build of JANGS for Windows x64, Linux x86_64, WebGL (browser) and Android ARM64. All files come from the same commit and workflow run.
+        run: |
+          set -euo pipefail
+
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh api \
+              --method PATCH \
+              "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" \
+              -f sha="$GITHUB_SHA" \
+              -F force=true
+            gh release edit "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$TITLE" \
+              --prerelease \
+              --notes "$NOTES"
+          else
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "$TITLE" \
+              --prerelease \
+              --notes "$NOTES"
+          fi
+
+          assets=(
+            release-assets/JANGS-Windows-x64.zip
+            release-assets/JANGS-Linux-x86_64.zip
+            release-assets/JANGS-Android-arm64.apk
+          )
+          if [ -f release-assets/JANGS-WebGL.zip ]; then
+            assets+=(release-assets/JANGS-WebGL.zip)
+          else
+            echo "::warning::WebGL was not built; publishing the other platforms only."
+          fi
+
+          gh release upload "$TAG" "${assets[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber

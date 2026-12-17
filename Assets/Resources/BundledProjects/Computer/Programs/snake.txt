@@ -1,0 +1,263 @@
+; Snake for the Computer example: one 16-bit instruction word per line.
+; The words are what the ROM holds; after each one, the assembly it was made from.
+;   Every instruction is one 16-bit word of the program ROM: the high byte says what to do,
+;   the low byte (n) is a number, an address or a port.
+;
+;     high byte = operation << 4 | mode
+;     mode: 0 = the number n itself, 1 = RAM[n], 3 = RAM[X]
+;
+;     NOP            do nothing
+;     LD   v         A = v                      (Z)
+;     ADD  v         A = A + v                  (Z, C = carry)
+;     SUB  v         A = A - v                  (Z, C = 1 when A >= v)
+;     AND  v         A = A AND v                (Z)
+;     OR   v         A = A OR v                 (Z)
+;     XOR  v         A = A XOR v                (Z)
+;     IN   p         A = input port p           (Z)
+;     CMP  v         like SUB, but A stays      (Z, C)
+;     ST   [n]/[X]   RAM = A
+;     LDX  v         X = v
+;     OUT  p         output port p = A
+;     JMP  n         jump to n
+;     JZ / JNZ / JC  jump if Z / not Z / C
+;
+;     v is written  5  (the number), [5] (RAM[5]) or [X] (RAM[X]).
+;
+;   Ports of the Computer: IN 0 = keys (bit 0 W, 1 A, 2 S, 3 D), IN 1 = a random number,
+;   IN 2 = colour of the screen pixel X = A, Y (rrggbb). The screen is 64 x 64; OUT 64 sets Y = A,
+;   OUT 128 + colour sets pixel X = A, Y to the colour (rrggbb), OUT 32 makes the whole screen
+;   black, OUT 0 = score display (two decimal digits).
+;
+; Snake for the Computer example, on the 64 x 64 screen.
+; A pixel is X, the accumulator, and Y, set beforehand with OUT SETY; y counts from the bottom.
+; W A S D steer; after a crash any key starts a new game.
+; The snake is kept on the screen itself: the shade of green of every part of the body says
+; which way the next part is, so the tail can follow the body and the snake can grow as long
+; as the screen allows (the RAM only holds where the head and the tail are).
+;
+; equ DIR   0x00      ; how the head moves: 0 right, 1 up, 4 left, 5 down
+; equ NEXT  0x01      ; the way of the last key press
+; equ HX    0x02      ; the head
+; equ HY    0x03
+; equ TX    0x04      ; the tail
+; equ TY    0x05
+; equ GROW  0x06      ; how many more steps the tail stays put
+; equ SCORE 0x07      ; two decimal digits
+; equ FX    0x08
+; equ T0    0x09
+; equ T1    0x0A
+; equ CNT   0x0B
+; equ ATE   0x0C
+;
+; equ DELAY 24        ; how long the snake waits between steps
+; equ GROWBY 3        ; how much longer a piece of food makes it
+; equ SETY  64        ; OUT 64: Y = A
+; equ CLEAR 32        ; OUT 32: the whole screen black
+; equ BLACK 0x80      ; OUT 128 + colour: pixel A, Y gets the colour (rrggbb)
+; equ WALL  0x95
+; equ RED   0xB0
+; equ FOODCOLOUR 0x30
+; equ GORIGHT 0x88    ; the body, by where its next part is: right, up, left, down
+; equ GOUP    0x89
+; equ GOLEFT  0x8C
+; equ GODOWN  0x8D
+;
+1000    ;   0  start: LD 0
+B020    ;   1          OUT CLEAR
+9109    ;   2          ST [T0]
+1000    ;   3  walls1: LD 0                ; the bottom and the top row
+B040    ;   4          OUT SETY
+1109    ;   5          LD [T0]
+B095    ;   6          OUT WALL
+103F    ;   7          LD 63
+B040    ;   8          OUT SETY
+1109    ;   9          LD [T0]
+B095    ;  10          OUT WALL
+2001    ;  11          ADD 1
+9109    ;  12          ST [T0]
+8040    ;  13          CMP 64
+E003    ;  14          JNZ walls1
+1001    ;  15          LD 1
+9109    ;  16          ST [T0]
+B040    ;  17  walls2: OUT SETY            ; the left and the right column
+1000    ;  18          LD 0
+B095    ;  19          OUT WALL
+103F    ;  20          LD 63
+B095    ;  21          OUT WALL
+1109    ;  22          LD [T0]
+2001    ;  23          ADD 1
+9109    ;  24          ST [T0]
+803F    ;  25          CMP 63
+E011    ;  26          JNZ walls2
+;
+1020    ;  27          LD 32               ; a snake of three in the middle, going right
+9103    ;  28          ST [HY]
+9105    ;  29          ST [TY]
+B040    ;  30          OUT SETY
+101E    ;  31          LD 30
+9104    ;  32          ST [TX]
+B088    ;  33          OUT GORIGHT
+101F    ;  34          LD 31
+B088    ;  35          OUT GORIGHT
+1020    ;  36          LD 32
+9102    ;  37          ST [HX]
+B088    ;  38          OUT GORIGHT
+1000    ;  39          LD 0
+9100    ;  40          ST [DIR]
+9101    ;  41          ST [NEXT]
+9106    ;  42          ST [GROW]
+910C    ;  43          ST [ATE]
+9107    ;  44          ST [SCORE]
+B000    ;  45          OUT 0
+;
+7001    ;  46  newfood: IN 1                ; a random place that is still empty
+403F    ;  47          AND 63
+B040    ;  48          OUT SETY
+7001    ;  49          IN 1
+6102    ;  50          XOR [HX]
+403F    ;  51          AND 63
+9108    ;  52          ST [FX]
+7002    ;  53          IN 2
+E02E    ;  54          JNZ newfood
+1108    ;  55          LD [FX]
+B0B0    ;  56          OUT RED
+;
+1018    ;  57  loop:   LD DELAY            ; wait, watching the keys
+910B    ;  58          ST [CNT]
+7000    ;  59  wait:   IN 0
+D053    ;  60          JZ nokey
+910A    ;  61          ST [T1]
+4001    ;  62          AND 1
+D042    ;  63          JZ notw
+1001    ;  64          LD 1
+C04D    ;  65          JMP setdir
+110A    ;  66  notw:   LD [T1]
+4002    ;  67          AND 2
+D047    ;  68          JZ nota
+1004    ;  69          LD 4
+C04D    ;  70          JMP setdir
+110A    ;  71  nota:   LD [T1]
+4004    ;  72          AND 4
+D04C    ;  73          JZ nots
+1005    ;  74          LD 5
+C04D    ;  75          JMP setdir
+1000    ;  76  nots:   LD 0
+9109    ;  77  setdir: ST [T0]
+6100    ;  78          XOR [DIR]           ; turning right round is not allowed
+8004    ;  79          CMP 4
+D053    ;  80          JZ nokey
+1109    ;  81          LD [T0]
+9101    ;  82          ST [NEXT]
+110B    ;  83  nokey:  LD [CNT]
+3001    ;  84          SUB 1
+910B    ;  85          ST [CNT]
+E03B    ;  86          JNZ wait
+;
+1103    ;  87          LD [HY]             ; one step: the old head gets the shade of the way it went
+B040    ;  88          OUT SETY
+1101    ;  89          LD [NEXT]
+9100    ;  90          ST [DIR]
+D066    ;  91          JZ right
+8001    ;  92          CMP 1
+D06B    ;  93          JZ up
+8004    ;  94          CMP 4
+D071    ;  95          JZ left
+1102    ;  96          LD [HX]             ; down
+B08D    ;  97          OUT GODOWN
+1103    ;  98          LD [HY]
+3001    ;  99          SUB 1
+9103    ; 100          ST [HY]
+C075    ; 101          JMP moved
+1102    ; 102  right:  LD [HX]
+B088    ; 103          OUT GORIGHT
+2001    ; 104          ADD 1
+9102    ; 105          ST [HX]
+C075    ; 106          JMP moved
+1102    ; 107  up:     LD [HX]
+B089    ; 108          OUT GOUP
+1103    ; 109          LD [HY]
+2001    ; 110          ADD 1
+9103    ; 111          ST [HY]
+C075    ; 112          JMP moved
+1102    ; 113  left:   LD [HX]
+B08C    ; 114          OUT GOLEFT
+3001    ; 115          SUB 1
+9102    ; 116          ST [HX]
+;
+1106    ; 117  moved:  LD [GROW]           ; the tail first, so the head may take the cell the tail leaves
+D07A    ; 118          JZ erase
+3001    ; 119          SUB 1               ; growing: the tail stays where it is
+9106    ; 120          ST [GROW]
+C097    ; 121          JMP check
+1105    ; 122  erase:  LD [TY]             ; not growing: the tail follows its shade of green
+B040    ; 123          OUT SETY
+1104    ; 124          LD [TX]
+7002    ; 125          IN 2
+4005    ; 126          AND 5
+9109    ; 127          ST [T0]
+1104    ; 128          LD [TX]
+B080    ; 129          OUT BLACK
+1109    ; 130          LD [T0]
+D08C    ; 131          JZ tright
+8001    ; 132          CMP 1
+D090    ; 133          JZ tup
+8004    ; 134          CMP 4
+D094    ; 135          JZ tleft
+1105    ; 136          LD [TY]
+3001    ; 137          SUB 1
+9105    ; 138          ST [TY]
+C097    ; 139          JMP check
+1104    ; 140  tright: LD [TX]
+2001    ; 141          ADD 1
+9104    ; 142          ST [TX]
+C097    ; 143          JMP check
+1105    ; 144  tup:    LD [TY]
+2001    ; 145          ADD 1
+9105    ; 146          ST [TY]
+C097    ; 147          JMP check
+1104    ; 148  tleft:  LD [TX]
+3001    ; 149          SUB 1
+9104    ; 150          ST [TX]
+;
+1103    ; 151  check:  LD [HY]             ; what is where the head goes?
+B040    ; 152          OUT SETY
+1102    ; 153          LD [HX]
+7002    ; 154          IN 2
+D0B2    ; 155          JZ head
+8030    ; 156          CMP FOODCOLOUR
+E0BB    ; 157          JNZ dead
+1001    ; 158          LD 1                ; food: grow and add a point
+910C    ; 159          ST [ATE]
+1106    ; 160          LD [GROW]
+2003    ; 161          ADD GROWBY
+9106    ; 162          ST [GROW]
+1107    ; 163          LD [SCORE]
+2001    ; 164          ADD 1
+9107    ; 165          ST [SCORE]
+400F    ; 166          AND 0x0F
+800A    ; 167          CMP 10
+E0B0    ; 168          JNZ shown
+1107    ; 169          LD [SCORE]
+2006    ; 170          ADD 6
+9107    ; 171          ST [SCORE]
+80A0    ; 172          CMP 0xA0            ; two digits: the score stops at 99
+E0B0    ; 173          JNZ shown
+1099    ; 174          LD 0x99
+9107    ; 175          ST [SCORE]
+1107    ; 176  shown:  LD [SCORE]
+B000    ; 177          OUT 0
+1103    ; 178  head:   LD [HY]             ; draw the new head
+B040    ; 179          OUT SETY
+1102    ; 180          LD [HX]
+B088    ; 181          OUT GORIGHT
+110C    ; 182          LD [ATE]
+D039    ; 183          JZ loop
+1000    ; 184          LD 0
+910C    ; 185          ST [ATE]
+C02E    ; 186          JMP newfood
+;
+7000    ; 187  dead:   IN 0                ; crashed: wait for a key, then start again
+E0BB    ; 188          JNZ dead
+7000    ; 189  dead2:  IN 0
+D0BD    ; 190          JZ dead2
+C000    ; 191          JMP start

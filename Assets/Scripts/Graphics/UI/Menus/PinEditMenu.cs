@@ -1,0 +1,120 @@
+using DLS.Description;
+using DLS.Game;
+using Seb.Types;
+using Seb.Vis;
+using Seb.Vis.UI;
+using UnityEngine;
+
+namespace DLS.Graphics
+{
+	public static class PinEditMenu
+	{
+		const string MaxLengthPinName = "MY LONG PIN NAME";
+		const int MaxDescriptionLength = 90;
+		static DevPinInstance devPin;
+		static readonly UIHandle ID_NameField = new("PinEditMenu_NameField");
+		static readonly UIHandle ID_DescriptionField = new("PinEditMenu_DescriptionField");
+		static readonly UIHandle ID_ValueDisplayMode = new("PinEditMenu_ValueDisplayMode");
+
+		static readonly string[] PinDecimalDisplayOptions =
+		{
+			"Off",
+			"Unsigned",
+			"Signed",
+			"HEX"
+		};
+
+		public static void OnMenuOpened()
+		{
+			InputFieldState inputFieldState = UI.GetInputFieldState(ID_NameField);
+			inputFieldState.SetText(devPin.Pin.Name);
+			inputFieldState.SelectAll();
+
+			InputFieldState descriptionState = UI.GetInputFieldState(ID_DescriptionField);
+			descriptionState.SetText(devPin.Pin.Description ?? string.Empty);
+			descriptionState.SetFocus(false); // the name is typed first
+
+			UI.GetWheelSelectorState(ID_ValueDisplayMode).index = (int)devPin.pinValueDisplayMode;
+		}
+
+		public static void DrawMenu()
+		{
+			UI.DrawFullscreenPanel(DrawSettings.ActiveUITheme.MenuBackgroundOverlayCol);
+			float spacing = 0.8f;
+
+			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
+			InputFieldTheme inputTheme = DrawSettings.ActiveUITheme.ChipNameInputField;
+			Draw.ID panelID = UI.ReservePanel();
+
+			using (UI.BeginBoundsScope(true))
+			{
+				Vector2 unpaddedSize = Draw.CalculateTextBoundsSize(MaxLengthPinName, inputTheme.fontSize, inputTheme.font);
+				const float padX = 2.25f;
+				Vector2 inputFieldSize = unpaddedSize + new Vector2(padX, 2.25f);
+				Vector2 pos = MenuHelper.PopupCentre(4);
+				Vector2 headerTopLeft = new(pos.x - inputFieldSize.x / 2f, pos.y + inputFieldSize.y / 2f + 3f);
+				JangsUI.DrawSectionHeader("PIN SETTINGS", headerTopLeft, inputFieldSize.x, true);
+
+				// Draw input field
+				// The name field keeps the focus, unless the description was clicked: a field that
+				// is forced to have it would take every key typed into the description too.
+				bool typingDescription = UI.GetInputFieldState(ID_DescriptionField).focused;
+				if (typingDescription) UI.GetInputFieldState(ID_NameField).SetFocus(false);
+				InputFieldState inputFieldState = UI.InputField(ID_NameField, inputTheme, pos, inputFieldSize, devPin.Pin.Name, Anchor.Centre, padX / 2, ValidatePinNameInput, !typingDescription);
+				Bounds2D inputFieldBounds = UI.PrevBounds;
+				string newName = inputFieldState.text;
+
+				// What the pin is for: shown when the pin is hovered and in the inspector.
+				Vector2 descriptionPos = pos + Vector2.down * (inputFieldSize.y + spacing);
+				InputFieldState descriptionFieldState = UI.InputField(ID_DescriptionField, inputTheme, descriptionPos, inputFieldSize, devPin.Pin.Description ?? string.Empty, Anchor.Centre, padX / 2, ValidatePinDescriptionInput, false);
+				string newDescription = descriptionFieldState.text;
+
+				// Draw value display options
+				if (devPin.BitCount != PinBitCount.Bit1)
+				{
+					const float wheelWidth = 15.2f;
+
+					Vector2 topLeftCurr = UI.PrevBounds.BottomLeft + Vector2.down * spacing;
+					MenuHelper.LabeledOptionsWheel("Decimal Display", Color.white, topLeftCurr, new Vector2(inputFieldBounds.Width, DrawSettings.SelectorWheelHeight), ID_ValueDisplayMode, PinDecimalDisplayOptions, wheelWidth, true);
+				}
+
+				// Draw cancel/confirm buttons
+				Vector2 buttonsTopLeft = UI.PrevBounds.BottomLeft + Vector2.down * spacing;
+				MenuHelper.CancelConfirmResult result = MenuHelper.DrawCancelConfirmButtons(buttonsTopLeft, inputFieldBounds.Width, false, false);
+				int buttonIndex = result == MenuHelper.CancelConfirmResult.Cancel ? 0 : result == MenuHelper.CancelConfirmResult.Confirm ? 1 : -1;
+
+				MenuHelper.DrawReservedMenuPanel(panelID, UI.GetCurrentBoundsScope());
+
+				// Keyboard shortcuts and UI input
+				if (KeyboardShortcuts.CancelShortcutTriggered || buttonIndex == 0) Cancel();
+				else if (KeyboardShortcuts.ConfirmShortcutTriggered || buttonIndex == 1) Confirm(newName, newDescription);
+			}
+		}
+
+		static void Confirm(string newName, string newDescription)
+		{
+			devPin.Pin.Name = newName;
+			devPin.Pin.Description = string.IsNullOrWhiteSpace(newDescription) ? null : newDescription.Trim();
+
+			if (devPin.BitCount != PinBitCount.Bit1)
+			{
+				devPin.pinValueDisplayMode = (PinValueDisplayMode)UI.GetWheelSelectorState(ID_ValueDisplayMode).index;
+			}
+
+			UIDrawer.SetActiveMenu(UIDrawer.MenuType.None);
+		}
+
+		static void Cancel()
+		{
+			UIDrawer.SetActiveMenu(UIDrawer.MenuType.None);
+		}
+
+		public static void SetTargetPin(DevPinInstance devPin)
+		{
+			PinEditMenu.devPin = devPin;
+		}
+
+		static bool ValidatePinNameInput(string name) => name.Length <= MaxLengthPinName.Length;
+		static bool ValidatePinDescriptionInput(string text) => text.Length <= MaxDescriptionLength;
+	}
+}

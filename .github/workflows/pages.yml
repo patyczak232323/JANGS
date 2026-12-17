@@ -1,0 +1,124 @@
+name: Website
+
+# Publishes site/ to GitHub Pages, with the browser build from the latest release under
+# play/. Nothing is built with Unity here: the WebGL zip attached to the release is used.
+# Runs on the owner's self-hosted machine; only pushes to main and releases start it.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "site/**"
+      - "Docs/logo.png"
+      - "Docs/images/**"
+      - ".github/workflows/pages.yml"
+  # A new release brings a new browser build. Releases made by the release workflow do not
+  # trigger other workflows through the release event, so follow the workflow run instead.
+  workflow_run:
+    workflows: ["Build and Release"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Assemble the site
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: [self-hosted, trusted]
+    outputs:
+      skip: ${{ steps.assemble.outputs.skip }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Assemble site with the latest browser build
+        id: assemble
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          # The latest full release (pre-releases such as android-unofficial are skipped).
+          # A push that comes before the first release (or before the release workflow has
+          # published one) has no browser build to take. Then the site that is live stays
+          # as it is; this workflow runs again when "Build and Release" finishes.
+          if ! tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>release-error.txt)"; then
+            if grep -q "release not found" release-error.txt; then
+              echo "::notice::No release yet, so nothing is published now. The site is published when the release workflow finishes."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            cat release-error.txt >&2
+            exit 1
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          echo "Latest release: $tag"
+
+          mkdir -p _site/images
+          cp -R site/. _site/
+          cp Docs/logo.png Docs/images/*.png _site/images/
+
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern JANGS-WebGL.zip --dir webgl
+          unzip -q webgl/JANGS-WebGL.zip -d webgl/unpacked
+
+          # The zip holds <name>/Build/<name>.*; play/index.html loads them as __BUILD_NAME__.*.
+          loader="$(find webgl/unpacked -type f -name '*.loader.js' -print -quit)"
+          if [ -z "$loader" ]; then
+            echo "::error::No .loader.js in the WebGL zip of $tag"
+            find webgl/unpacked -type f -print
+            exit 1
+          fi
+          build_dir="$(dirname "$loader")"
+          build_name="$(basename "$loader" .loader.js)"
+          for file in "$build_name.data.unityweb" "$build_name.framework.js.unityweb" "$build_name.wasm.unityweb"; do
+            if [ ! -f "$build_dir/$file" ]; then
+              echo "::error::$file not found in the WebGL zip of $tag. Update site/play/index.html to the new file names."
+              ls -la "$build_dir"
+              exit 1
+            fi
+          done
+          cp -R "$build_dir" _site/play/Build
+          find _site -name '*.html' -exec sed -i "s/__BUILD_NAME__/$build_name/g" {} +
+
+          version="${tag#v}"
+          find _site -name '*.html' -exec sed -i "s/__VERSION__/$version/g" {} +
+
+          # GitHub Pages would otherwise run Jekyll over the files.
+          touch _site/.nojekyll
+          find _site -type f | sort
+
+      - name: Configure GitHub Pages
+        if: steps.assemble.outputs.skip != 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload site
+        if: steps.assemble.outputs.skip != 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    if: needs.build.outputs.skip != 'true'
+    runs-on: [self-hosted, trusted]
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JANGS: symulator układów cyfrowych. Zbuduj procesor z bramek NAND</title>
+<meta name="description" content="Darmowy symulator bramek logicznych i układów cyfrowych na Windows, Linux, Androida i do przeglądarki. Zbuduj z bramek NAND sumator, pamięć RAM i cały procesor, a potem uruchom na nim własne programy.">
+<link rel="canonical" href="https://patyczak232323.github.io/JANGS/pl/">
+<link rel="alternate" hreflang="en" href="https://patyczak232323.github.io/JANGS/">
+<link rel="alternate" hreflang="pl" href="https://patyczak232323.github.io/JANGS/pl/">
+<link rel="alternate" hreflang="x-default" href="https://patyczak232323.github.io/JANGS/">
+<link rel="icon" type="image/png" href="../images/logo.png">
+<link rel="stylesheet" href="../style.css">
+<meta name="theme-color" content="#1b1a1c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JANGS">
+<meta property="og:title" content="JANGS: zbuduj procesor z bramek NAND">
+<meta property="og:description" content="Darmowy symulator układów cyfrowych. Zbuduj bramki, pamięć i cały procesor, a potem uruchom na nim własne programy. Windows, Linux, Android i przeglądarka.">
+<meta property="og:url" content="https://patyczak232323.github.io/JANGS/pl/">
+<meta property="og:image" content="https://patyczak232323.github.io/JANGS/images/computer-snake.png">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="900">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:locale:alternate" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+	"@context": "https://schema.org",
+	"@type": "SoftwareApplication",
+	"name": "JANGS",
+	"description": "Darmowy symulator układów cyfrowych. Zbuduj z bramek NAND sumator, pamięć RAM i cały procesor.",
+	"inLanguage": "pl",
+	"applicationCategory": "EducationalApplication",
+	"operatingSystem": "Windows, Linux, Android, przeglądarka",
+	"softwareVersion": "__VERSION__",
+	"url": "https://patyczak232323.github.io/JANGS/pl/",
+	"downloadUrl": "https://github.com/patyczak232323/JANGS/releases/latest",
+	"image": "https://patyczak232323.github.io/JANGS/images/computer-snake.png",
+	"license": "https://opensource.org/licenses/MIT",
+	"isAccessibleForFree": true,
+	"offers": { "@type": "Offer", "price": "0", "priceCurrency": "PLN" }
+}
+</script>
+</head>
+<body>
+
+<div class="wrap">
+	<header class="top">
+		<a class="brand" href="./"><img src="../images/logo.png" alt="" width="32" height="32">JANGS</a>
+		<nav>
+			<a href="#pobierz">Pobierz</a>
+			<a href="https://github.com/patyczak232323/JANGS">GitHub</a>
+			<span class="lang"><a href="../" data-lang="en" lang="en">EN</a> | <a href="./" aria-current="true" data-lang="pl" lang="pl">PL</a></span>
+		</nav>
+	</header>
+
+	<main>
+		<div class="hero">
+			<h1>Zbuduj komputer z bramek NAND</h1>
+			<p class="lead">JANGS to darmowy symulator układów cyfrowych. Zaczynasz od jednej bramki, składasz z niej własne układy i idziesz dalej, aż masz rejestry, pamięć RAM i działający procesor. A potem piszesz na niego programy albo budujesz, co tylko chcesz.</p>
+			<div class="buttons">
+				<a class="btn primary" href="../play/">Uruchom w przeglądarce</a>
+				<a class="btn" href="#pobierz">Pobierz</a>
+				<a class="btn" href="https://github.com/patyczak232323/JANGS">Kod źródłowy</a>
+			</div>
+			<p class="small">Wersja __VERSION__ · Windows, Linux, Android i przeglądarka · licencja MIT</p>
+
+			<figure class="shot">
+				<img src="../images/computer-snake.png" width="1600" height="900" alt="Edytor JANGS z otwartym przykładem Computer: części po lewej, komputer podłączony do ekranu 64 na 64 pośrodku, szczegóły po prawej">
+			</figure>
+			<p class="small">Przykład Computer dołączony do JANGS: 8-bitowy komputer z bramek NAND, który gra w Snake na kolorowym ekranie 64×64.</p>
+		</div>
+
+		<section>
+			<h2>Co można w nim zrobić</h2>
+			<div class="grid">
+				<div class="card">
+					<h3>Budowanie od podstaw</h3>
+					<p>Stawiasz bramki, łączysz je przewodami i zamykasz całość we własny układ. Układy można wkładać w inne układy, tak głęboko, jak trzeba.</p>
+				</div>
+				<div class="card">
+					<h3>Zawsze ten sam wynik</h3>
+					<p>Symulacja jest deterministyczna: układ za każdym razem zachowuje się tak samo. Docenisz to przy przerzutnikach, licznikach i procesorach. Duże układy nadal działają szybko.</p>
+				</div>
+				<div class="card">
+					<h3>Szukanie błędów</h3>
+					<p>Tablice prawdy dla układów kombinacyjnych, pułapki zatrzymujące symulację, gdy pin się zmieni, wzrośnie, opadnie albo osiągnie wartość, i przebiegi czasowe.</p>
+				</div>
+				<div class="card">
+					<h3>Ekran i klawiatura</h3>
+					<p>Kolorowy ekran 64×64 i wejścia z klawiatury. Wystarczy na proste gry działające na sprzęcie, który sam zbudowałeś.</p>
+				</div>
+				<div class="card">
+					<h3>Eksport</h3>
+					<p>Układ można zapisać jako strukturalny Verilog, schemat SVG albo obrazek PNG.</p>
+				</div>
+				<div class="card">
+					<h3>Wygodna obsługa</h3>
+					<p><code>Ctrl+K</code> wyszukuje dowolną część lub polecenie, a <code>F1</code> pokazuje wszystkie skróty. Na Androidzie jest interfejs dotykowy dopasowany do palców.</p>
+				</div>
+			</div>
+		</section>
+
+		<section>
+			<h2>Trzy przykłady do rozebrania na części</h2>
+			<p>Przy pierwszym uruchomieniu JANGS instaluje trzy przykładowe projekty. Znajdziesz je na ekranie startowym i każdy z nich jest zbudowany wyłącznie z bramek NAND.</p>
+			<ul class="plain">
+				<li><strong>Basics</strong>: NOT, AND, OR, XOR i multiplekser z bramek NAND, sumatory, zatrzaski, przerzutnik D, liczniki i dekoder 7-segmentowy.</li>
+				<li><strong>Clock</strong>: zegar cyfrowy GG:MM:SS na sześciu cyfrach, tyka co sekundę.</li>
+				<li><strong>Computer</strong>: 8-bitowy komputer z układem sterującym z bramek, pamięcią RAM z przerzutników, ROM-em z programem i kolorowym ekranem 64×64. Gra w Snake; sterujesz klawiszami W, A, S i D.</li>
+			</ul>
+			<figure class="shot">
+				<img src="../images/main-menu.png" width="1600" height="900" alt="Ekran startowy JANGS z przykładami Basics, Clock i Computer" loading="lazy">
+			</figure>
+		</section>
+
+		<section id="pobierz">
+			<h2>Pobierz</h2>
+			<p>JANGS jest darmowy. Wybierz swój system:</p>
+			<div class="downloads">
+				<a class="dl" href="https://github.com/patyczak232323/JANGS/releases/latest/download/JANGS-Windows-x64.zip">
+					<strong>Windows</strong>
+					<span>64-bitowy, zip. Rozpakuj i uruchom JANGS.exe.</span>
+				</a>
+				<a class="dl" href="https://github.com/patyczak232323/JANGS/releases/latest/download/JANGS-Linux-x86_64.zip">
+					<strong>Linux</strong>
+					<span>x86_64, zip. Rozpakuj i uruchom JANGS.</span>
+				</a>
+				<a class="dl" href="https://github.com/patyczak232323/JANGS/releases/latest/download/JANGS-Android-arm64.apk">
+					<strong>Android</strong>
+					<span>Plik APK, wersja eksperymentalna.</span>
+				</a>
+				<a class="dl" href="../play/">
+					<strong>Przeglądarka</strong>
+					<span>Bez instalacji. Potrzebne są klawiatura i mysz.</span>
+				</a>
+			</div>
+			<ul class="plain small">
+				<li>Windows może ostrzec, że aplikacja pochodzi od nieznanego wydawcy, bo nie ma podpisu cyfrowego. Kliknij <em>Więcej informacji</em>, a potem <em>Uruchom mimo to</em>.</li>
+				<li>Na Linuksie plik może wymagać nadania uprawnień do uruchamiania: <code>chmod +x JANGS</code>.</li>
+				<li>Na Androidzie zezwól przeglądarce lub menedżerowi plików na instalowanie aplikacji, a potem otwórz plik APK.</li>
+				<li>Wersje na Windows, Linux i Androida po uruchomieniu same sprawdzają aktualizacje i mogą je zainstalować. Można to wyłączyć w ustawieniach.</li>
+			</ul>
+			<p>Starsze wersje i listy zmian są w <a href="https://github.com/patyczak232323/JANGS/releases">GitHub Releases</a>.</p>
+		</section>
+
+		<section>
+			<h2>W przeglądarce</h2>
+			<p><a href="../play/">Wersja przeglądarkowa</a> to ten sam edytor, do pobrania jest około 10&nbsp;MB. Projekty zapisują się w pamięci przeglądarki na tym komputerze, więc wyczyszczenie danych strony je usuwa. Interfejs programu jest po angielsku. Przy dużych układach i do eksportu plików lepiej sprawdza się pobrana aplikacja: działa szybciej i zapisuje do zwykłych folderów.</p>
+		</section>
+
+		<section>
+			<h2>Skąd się wziął</h2>
+			<p>JANGS zaczął się od programu <a href="https://github.com/SebLague/Digital-Logic-Sim">Digital Logic Sim</a> autorstwa Sebastiana Lague'a i wyrósł na osobny projekt. Silnik symulacji jest napisany od nowa i jest mniej więcej dziesięć razy większy od oryginału, z własnymi testami. W sumie JANGS ma ponad dwa razy więcej kodu, a 71 ze 175 plików skryptów jest nowych. Wygląd edytora i format projektów nadal opierają się na pracy Sebastiana.</p>
+			<p>Większość projektów z Digital Logic Sim otwiera się w JANGS. Układy, które zależały od kolejności przeliczania bramek albo od wyścigów w pętlach sprzężenia zwrotnego, mogą działać inaczej, bo JANGS zawsze daje jedną, przewidywalną odpowiedź.</p>
+			<p>Trafiłeś na układ, który działa źle? <a href="https://github.com/patyczak232323/JANGS/issues">Zgłoś to na GitHubie</a> i dołącz projekt. Zgłoszenia po polsku też są w porządku.</p>
+		</section>
+	</main>
+
+	<footer>
+		<p>JANGS jest otwartym oprogramowaniem na <a href="https://github.com/patyczak232323/JANGS/blob/main/LICENSE">licencji MIT</a>. Kod źródłowy jest na <a href="https://github.com/patyczak232323/JANGS">GitHubie</a>.</p>
+		<p>Niezależny projekt, niezwiązany z Sebastianem Lague'em.</p>
+	</footer>
+</div>
+
+<script>
+	// Zapamiętaj język wybrany przełącznikiem na górze strony.
+	document.querySelectorAll("[data-lang]").forEach(function (a) {
+		a.addEventListener("click", function () {
+			try { localStorage.setItem("jangs-lang", a.getAttribute("data-lang")); } catch (e) { }
+		});
+	});
+</script>
+</body>
+</html>

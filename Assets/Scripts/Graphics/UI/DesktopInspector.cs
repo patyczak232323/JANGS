@@ -24,11 +24,19 @@ namespace DLS.Graphics
 
 		static readonly List<(string label, Action onPress, bool enabled, bool danger)> actions = new();
 
-		static Rect PanelRect => Rect.MinMaxRect(UI.Width - DesktopLayout.InspectorWidth, BottomBarUI.barHeight, UI.Width, UI.Height - DesktopLayout.TopBarHeight);
+		// Slides out past the right edge of the screen when hidden.
+		static Rect PanelRect
+		{
+			get
+			{
+				float left = UI.Width - DesktopLayout.InspectorWidth * DesktopLayout.InspectorReveal;
+				return Rect.MinMaxRect(left, BottomBarUI.barHeight, left + DesktopLayout.InspectorWidth, UI.Height - DesktopLayout.TopBarHeight);
+			}
+		}
 
 		public static void Draw(Project project)
 		{
-			if (!DesktopLayout.InspectorShown(project)) return;
+			if (DesktopLayout.InspectorReveal <= 0) return;
 
 			Rect panel = PanelRect;
 			UI.DrawPanel(new Vector2(panel.xMin, panel.yMax), panel.size, MobileTheme.PanelCol, Anchor.TopLeft);
@@ -43,7 +51,7 @@ namespace DLS.Graphics
 			float top = panel.yMax - HeaderHeight - 0.4f;
 
 			using (UI.BeginDisabledScope(inOtherMenu))
-			using (UI.CreateMaskScopeMinMax(panel.min, panel.max))
+			using (UI.CreateMaskScopeMinMax(panel.min, new Vector2(Mathf.Min(panel.xMax, UI.Width), panel.yMax)))
 			{
 				if (controller.IsPlacingElements) DrawPlacing(project, left, top, width);
 				else if (selection.Count == 1) DrawSingle(project, selection[0], left, top, width);

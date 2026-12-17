@@ -17,7 +17,7 @@ namespace DLS.Game
 		public const string LastUpdatedString = "5 May 2025";
 
 		// JANGS application branding/version. Keep DLSVersion above for legacy project-format compatibility.
-		public const string JangsVersion = "1.0.1";
+		public const string JangsVersion = "1.1.0";
 		public const string JangsLastUpdatedString = "16 Dec 2026";
 		public static AppSettings ActiveAppSettings;
 

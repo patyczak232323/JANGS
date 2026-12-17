@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using DLS.Description;
 using DLS.Game;
 using Seb.Helpers;
@@ -52,13 +53,48 @@ namespace DLS.Graphics
 		static Vector2 collectionPopupBottomLeft;
 		static Bounds2D barBounds_ScreenSpace;
 
-		// Bottom-bar chip -> collection drag/drop.
+		// ---- Dragging ----
+		// A chip or collection pressed in the bar, or a chip pressed in an open collection, is
+		// picked up once the mouse has moved a little. Over the bar the other buttons make room
+		// where it would go; let go there, it takes that place among the starred items (or goes
+		// into the collection it is held over). Over an open collection it takes a new place in
+		// it. Over the board the chip itself follows the mouse and is placed where it is let go.
 		const float chipDragThresholdPixels = 8f;
-		static string pendingChipDragName;
-		static Vector2 pendingChipDragStartScreen;
-		static bool pendingChipDragFromCollectionPopup;
-		static bool pendingChipDragFromStandaloneStar;
+		const float EdgeScrollSpeed = 18f;
+		const float PopupOpenSeconds = 0.16f;
+		const string GapKey = "\u0001gap";
+		static string dragName;
+		static string dragLabel;
+		static bool dragIsCollection;
+		static bool dragFromPopup;
+		static bool dragActive;
+		static bool dragPlacing;
+		static Vector2 dragStartScreen;
+		static Vector2 dragGrab; // from the mouse to the bottom left of the button it was taken from
+		static float dragWidth;
 		static ChipCollection chipDragDropTarget;
+		static float popupLineLeft;
+		static float popupLineWidth;
+		static float chipDragDropTargetLeft;
+		static int barSlot = -1; // where among the starred items it would go, counted without it
+		static int popupGap = -1; // where in the open collection it would go
+		static float popupLineY = float.NaN;
+		static Bounds2D popupBounds; // the open collection, as last drawn
+		static bool popupShown;
+		static float popupReveal;
+		static ChipCollection popupRevealFor;
+
+		// A chip dragged over the bar from the parts panel.
+		static string panelDragChip;
+		static int panelDragFrame = -1;
+		static int panelSlot = -1;
+		static ChipCollection panelDropTarget;
+		static float panelDropTargetLeft;
+
+		// Where each starred button is drawn, from the start of the row, and how wide it is: the
+		// buttons slide to new places instead of jumping.
+		static readonly Dictionary<string, float> slidX = new();
+		static readonly Dictionary<string, float> buttonWidths = new();
 
 		static bool MenuButtonsAndShortcutsEnabled => Project.ActiveProject.CanEditViewedChip;
 
@@ -237,14 +273,17 @@ namespace DLS.Graphics
 		static void DrawBottomBar(Project project)
 		{
 			chipDragDropTarget = null;
+			popupGap = -1;
 			Bounds2D bounds_UISpace = new(Vector2.zero, new Vector2(UI.Width, barHeight));
 			barBounds_ScreenSpace = UI.UIToScreenSpace(bounds_UISpace);
+
+			UpdateDrag(project);
 
 			bool inOtherMenu = !(UIDrawer.ActiveMenu is UIDrawer.MenuType.BottomBarMenuPopup or UIDrawer.MenuType.None);
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 			// If mouse is over context menu, then ignore inputs (don't want to actually disable the buttons because the grey-out effect is distracting here)
-			// Also if middle mouse is held, as may be dragging the bar so don't want to select buttons
-			bool ignoreInputs = ContextMenu.HasFocus() || InputHelper.IsMouseHeld(MouseButton.Middle);
+			// Also if middle mouse is held, as may be dragging the bar so don't want to select buttons, and while something is dragged.
+			bool ignoreInputs = ContextMenu.HasFocus() || InputHelper.IsMouseHeld(MouseButton.Middle) || dragActive;
 			bool isRightClick = InputHelper.IsMouseDownThisFrame(MouseButton.Right);
 			if (closeActiveCollectionMultiModeExit && !KeyboardShortcuts.MultiModeHeld)
 			{
@@ -262,77 +301,148 @@ namespace DLS.Graphics
 			float chipsLeft = 1f + DesktopTheme.TextWidth(label, labelScale, true) + 0.8f;
 			float statusLeft = DrawSimulationStatus(project, inOtherMenu) - buttonSpacing;
 			ButtonTheme buttonTheme = ChipTheme;
+			Vector2 mouse = UI.ScreenToUISpace(InputHelper.MousePos);
+			bool overBar = MouseIsOverBar();
+
+			bool panelDrag = panelDragFrame == Time.frameCount && panelDragChip != null;
+			if (!panelDrag)
+			{
+				panelSlot = -1;
+				panelDropTarget = null;
+			}
 
 			using (UI.CreateMaskScopeMinMax(new Vector2(chipsLeft, 0), new Vector2(statusLeft, barHeight)))
 			{
 				bool chipButtonsEnabled = !inOtherMenu && project.CanEditViewedChip;
 
 				// -- Chip bar drag/scroll input --
-				if (MouseIsOverBar())
+				if (overBar)
 				{
 					const float scrollSensitivity = 2;
 					scrollX += Maths.AbsoluteMax(InputHelper.MouseScrollDelta.x, InputHelper.MouseScrollDelta.y) * -scrollSensitivity;
 					if (InputHelper.IsMouseDownThisFrame(MouseButton.Middle))
 					{
 						isDraggingChipBar = true;
-						mouseDragPrev = UI.ScreenToUISpace(InputHelper.MousePos).x;
+						mouseDragPrev = mouse.x;
 					}
 				}
 
 				if (isDraggingChipBar)
 				{
-					float mouseDragNew = UI.ScreenToUISpace(InputHelper.MousePos).x;
-					scrollX += mouseDragNew - mouseDragPrev;
-					mouseDragPrev = mouseDragNew;
+					scrollX += mouse.x - mouseDragPrev;
+					mouseDragPrev = mouse.x;
 					if (InputHelper.IsMouseUpThisFrame(MouseButton.Middle))
 					{
 						isDraggingChipBar = false;
 					}
 				}
 
-				// -- Draw --
-				float chipButtonsRegionStartX = chipsLeft;
-				float chipButtonRegionWidth = statusLeft - chipButtonsRegionStartX;
-
-				scrollX = Mathf.Clamp(scrollX, Mathf.Min(0, chipButtonRegionWidth - chipBarTotalWidthLastFrame), 0);
-				float buttonPosX = chipButtonsRegionStartX + scrollX;
-				float firstButtonLeft = buttonPosX;
-
-				for (int i = 0; i < project.description.StarredList.Count; i++)
+				// Something held near either end of the row scrolls it.
+				bool holding = (dragActive && !dragPlacing) || panelDrag;
+				if (holding && overBar)
 				{
-					StarredItem starred = project.description.StarredList[i];
-					bool isToggledOpenCollection = activeCollection != null && ChipDescription.NameMatch(starred.Name, activeCollection.Name);
-					string buttonName = starred.GetDisplayStringForBottomBar(isToggledOpenCollection);
+					float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+					if (mouse.x < chipsLeft + 1.5f) scrollX += EdgeScrollSpeed * dt;
+					else if (mouse.x > statusLeft - 1.5f) scrollX -= EdgeScrollSpeed * dt;
+				}
 
-					float textOffsetX = 0;
+				// -- Layout --
+				float chipButtonRegionWidth = statusLeft - chipsLeft;
+				scrollX = Mathf.Clamp(scrollX, Mathf.Min(0, chipButtonRegionWidth - chipBarTotalWidthLastFrame), 0);
+				float rowLeft = chipsLeft + scrollX;
+				List<StarredItem> starred = project.description.StarredList;
 
-					Vector2 buttonPos = new(buttonPosX, padY);
-					Vector2 buttonSize = new(0.5f, buttonHeight);
+				// What is held over the row, and whether the row makes room for it.
+				string heldName = dragActive ? dragName : panelDrag ? panelDragChip : null;
+				bool heldIsCollection = dragActive && dragIsCollection;
+				int heldIndex = heldName != null && !(dragActive && dragFromPopup) ? project.description.StarredIndex(heldName, heldIsCollection) : -1;
+				bool makingRoom = heldName != null && overBar && !dragPlacing;
+				float heldWidth = dragActive ? dragWidth : panelDrag ? MeasureButton(panelDragChip, false) : 0;
+				float heldCentre = (dragActive ? mouse.x + dragGrab.x + dragWidth / 2 : mouse.x) - rowLeft;
 
-					if (starred.IsCollection)
+				// First the row as it is without the held item: where the held item would go, and
+				// which collection, if any, it is held over (the middle half of its button).
+				int slot = 0;
+				ChipCollection into = null;
+				float intoLeft = 0;
+				if (makingRoom)
+				{
+					float x = 0;
+					for (int i = 0; i < starred.Count; i++)
 					{
-						textOffsetX = -0.2f;
-						buttonSize.x += -0.5f;
+						if (i == heldIndex) continue;
+						StarredItem item = starred[i];
+						float w = WidthOf(item);
+						if (x + w / 2 < heldCentre) slot++;
+
+						bool canTakeChip = item.IsCollection && !heldIsCollection && !(dragFromPopup && activeCollection != null && ChipDescription.NameMatch(item.Name, activeCollection.Name));
+						float mouseInRow = mouse.x - rowLeft;
+						if (canTakeChip && mouseInRow >= x + w * 0.25f && mouseInRow <= x + w * 0.75f)
+						{
+							into = project.description.FindCollection(item.Name);
+							intoLeft = rowLeft + x;
+						}
+
+						x += w + buttonSpacing;
 					}
 
-					bool canAdd = starred.IsCollection || project.ViewedChip.CanAddSubchip(buttonName);
+					if (into != null) slot = -1;
+				}
+				else slot = -1;
 
-					bool pressed = UI.Button(buttonName, buttonTheme, buttonPos, buttonSize, chipButtonsEnabled && canAdd, true, false, Anchor.BottomLeft, textOffsetX: textOffsetX, ignoreInputs: ignoreInputs);
-					Bounds2D starredBounds = UI.PrevBounds;
+				if (panelDrag)
+				{
+					panelSlot = slot;
+					panelDropTarget = into;
+					panelDropTargetLeft = intoLeft;
+				}
+				else
+				{
+					barSlot = slot;
+					chipDragDropTarget = into;
+					chipDragDropTargetLeft = intoLeft;
+				}
 
-					if (starred.IsCollection && IsChipCategoryDragActive() && UI.MouseInsideBounds(starredBounds))
+				// -- Draw --
+				float gapWidth = heldWidth + buttonSpacing;
+				float buttonX = 0;
+				int visible = 0;
+				for (int i = 0; i < starred.Count; i++)
+				{
+					bool isHeld = i == heldIndex;
+					if (isHeld && makingRoom) continue;
+					if (slot >= 0 && visible == slot)
 					{
-						chipDragDropTarget = GetChipCollectionByName(starred.Name);
-						DrawDropTargetOutline(starredBounds);
+						DrawGap(rowLeft, buttonX, heldWidth);
+						buttonX += gapWidth;
 					}
+
+					StarredItem item = starred[i];
+					string key = Key(item);
+					float drawX = slidX.TryGetValue(key, out float shown) ? UIMotion.Follow(shown, buttonX) : buttonX;
+					slidX[key] = drawX;
+
+					bool isToggledOpenCollection = activeCollection != null && ChipDescription.NameMatch(item.Name, activeCollection.Name);
+					string buttonName = item.GetDisplayStringForBottomBar(isToggledOpenCollection);
+					float textOffsetX = item.IsCollection ? -0.2f : 0;
+					Vector2 buttonPos = new(rowLeft + drawX, padY);
+					Vector2 buttonSize = new(item.IsCollection ? 0 : 0.5f, buttonHeight);
+
+					// The held button stays faded where it was while it is away from the row.
+					bool canAdd = item.IsCollection || project.ViewedChip.CanAddSubchip(buttonName);
+					bool pressed = UI.Button(buttonName, buttonTheme, buttonPos, buttonSize, chipButtonsEnabled && canAdd && !isHeld, true, false, Anchor.BottomLeft, textOffsetX: textOffsetX, ignoreInputs: ignoreInputs);
+					Bounds2D itemBounds = UI.PrevBounds;
+					buttonWidths[key] = itemBounds.Width;
+
+					if (into != null && item.IsCollection && ChipDescription.NameMatch(item.Name, into.Name)) DrawDropTargetOutline(itemBounds);
 
 					if (pressed)
 					{
-						if (starred.IsCollection)
+						if (item.IsCollection)
 						{
-							ChipCollection newActiveCollection = GetChipCollectionByName(starred.Name);
+							ChipCollection newActiveCollection = project.description.FindCollection(item.Name);
 							// Take first item from collection without opening
-							if (newActiveCollection.Chips.Count > 0 && KeyboardShortcuts.TakeFirstFromCollectionModifierHeld)
+							if (newActiveCollection != null && newActiveCollection.Chips.Count > 0 && KeyboardShortcuts.TakeFirstFromCollectionModifierHeld)
 							{
 								project.controller.StartPlacing(newActiveCollection.Chips[0]);
 								activeCollection = null;
@@ -340,213 +450,385 @@ namespace DLS.Graphics
 							// Open collection in popup
 							else
 							{
-								collectionPopupBottomLeft = new Vector2(starredBounds.Left, barHeight);
+								collectionPopupBottomLeft = new Vector2(itemBounds.Left, barHeight);
 								activeCollection = newActiveCollection == activeCollection ? null : newActiveCollection;
 								collectionInteractFrame = Time.frameCount;
 								closeActiveCollectionMultiModeExit = false;
+								BeginDrag(item.Name, buttonName, true, false, itemBounds);
 							}
 						}
 						else
 						{
-							BeginChipCategoryDrag(starred.Name, fromCollectionPopup: false, fromStandaloneStar: true);
+							BeginDrag(item.Name, buttonName, false, false, itemBounds);
 						}
 					}
-					else if (isRightClick && UI.MouseInsideBounds(starredBounds))
+					else if (isRightClick && UI.MouseInsideBounds(itemBounds))
 					{
-						ContextMenu.OpenBottomBarContextMenu(starred.Name, starred.IsCollection, false);
+						ContextMenu.OpenBottomBarContextMenu(item.Name, item.IsCollection, false);
 					}
 
-
-					buttonPosX += UI.PrevBounds.Width + buttonSpacing;
+					buttonX += itemBounds.Width + buttonSpacing;
+					visible++;
 				}
 
-				// Record total width of all buttons to be used as scroll bounds for the next frame
-				chipBarTotalWidthLastFrame = UI.PrevBounds.Right - firstButtonLeft + buttonSpacing;
-			}
+				if (slot >= 0 && visible == slot)
+				{
+					DrawGap(rowLeft, buttonX, heldWidth);
+					buttonX += gapWidth;
+				}
 
+				if (slot < 0) slidX.Remove(GapKey);
+
+				// Record total width of all buttons to be used as scroll bounds for the next frame
+				chipBarTotalWidthLastFrame = buttonX;
+			}
 
 			DrawCollectionsPopup();
+			FinalizeDrag(project);
+		}
 
-			if (IsStandaloneBarDropTarget())
+		static string Key(StarredItem item) => (item.IsCollection ? "c\n" : "s\n") + item.Name;
+
+		static float WidthOf(StarredItem item)
+		{
+			if (buttonWidths.TryGetValue(Key(item), out float width)) return width;
+			width = MeasureButton(item.GetDisplayStringForBottomBar(false), item.IsCollection);
+			buttonWidths[Key(item)] = width;
+			return width;
+		}
+
+		// How wide a bar button for this text is, without drawing it.
+		static float MeasureButton(string text, bool isCollection)
+		{
+			using (UI.BeginBoundsScope(draw: false))
 			{
-				Bounds2D barBoundsUI = new(Vector2.zero, new Vector2(UI.Width, barHeight));
-				DrawDropTargetOutline(barBoundsUI);
+				UI.Button(text, ChipTheme, Vector2.zero, new Vector2(isCollection ? 0 : 0.5f, buttonHeight), false, true, false, Anchor.BottomLeft);
+				return UI.PrevBounds.Width;
 			}
+		}
 
-			DrawChipCategoryDragGhost();
-			FinalizeChipCategoryDrag(project);
+		// The room made for a held button: a dark slot where it would go.
+		static void DrawGap(float rowLeft, float x, float width)
+		{
+			float drawX = slidX.TryGetValue(GapKey, out float shown) ? UIMotion.Follow(shown, x) : x;
+			slidX[GapKey] = drawX;
+			UI.DrawRoundedPanel(new Vector2(rowLeft + drawX, padY), new Vector2(width, buttonHeight), ColHelper.Darken(DrawSettings.ActiveUITheme.StarredBarCol, 0.05f), Anchor.BottomLeft);
+			Bounds2D gap = UI.PrevBounds;
+			DesktopTheme.Outline(gap, JangsUI.Accent * 0.9f, 0.07f);
 		}
 
 
+		// Where a held chip would go in the open collection; painted again over the held card.
+		static void PaintPopupLine()
+		{
+			if (float.IsNaN(popupLineY)) return;
+			UI.DrawRoundedPanel(new Vector2(popupLineLeft, popupLineY), new Vector2(popupLineWidth, 0.14f), JangsUI.Accent, Anchor.CentreLeft, 0.07f);
+			UI.DrawCircle(new Vector2(popupLineLeft, popupLineY), 0.2f, JangsUI.Accent);
+		}
+
 		static void DrawCollectionsPopup()
 		{
-			if (activeCollection == null || activeCollection.Chips.Count <= 0) return;
+			bool shownLastFrame = popupShown && popupRevealFor == activeCollection;
+			popupShown = false;
+			if (activeCollection == null || activeCollection.Chips.Count <= 0)
+			{
+				popupRevealFor = null;
+				return;
+			}
 
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
-			Project project = Project.ActiveProject;
+
+			// It unrolls upwards out of the bar when it opens.
+			if (popupRevealFor != activeCollection)
+			{
+				popupRevealFor = activeCollection;
+				popupReveal = 0;
+			}
+
+			popupReveal = Mathf.MoveTowards(popupReveal, 1, UIMotion.Step(PopupOpenSeconds));
+			float revealTop = barHeight + (UI.Height - barHeight) * UIMotion.EaseOut(popupReveal);
 
 			int firstButtonIndex = activeCollection.Chips.Count - 1;
 			int pressedIndex = -1;
+			Bounds2D pressedBounds = default;
 			Vector2 layoutOrigin = collectionPopupBottomLeft + new Vector2(0, 0);
 			bool expandLeft = layoutOrigin.x > UI.HalfWidth;
 			bool isFirstPartial = true;
 			bool openedContextMenu = false;
+			Bounds2D allBounds = Bounds2D.CreateEmpty();
+			Vector2 mouse = UI.ScreenToUISpace(InputHelper.MousePos);
+			bool dropping = shownLastFrame && dragActive && !dragIsCollection && !dragPlacing && UI.MouseInsideBounds(popupBounds);
+			float lineY = float.NaN;
+			Vector2 lineLeft = default;
+			float lineWidth = 0;
 
-			while (firstButtonIndex >= 0)
+			using (UI.CreateMaskScopeMinMax(new Vector2(0, barHeight), new Vector2(UI.Width, revealTop)))
 			{
-				Bounds2D collectionBounds = default;
-				int numButtonsToDraw = 0;
-
-				// Layout pass: calculate draw bounds (stop before going past top of screen)
-				using (UI.BeginBoundsScope(draw: false))
+				while (firstButtonIndex >= 0)
 				{
-					Vector2 buttonLayoutPos = layoutOrigin;
+					Bounds2D collectionBounds = default;
+					int numButtonsToDraw = 0;
 
-					for (int i = firstButtonIndex; i >= 0; i--)
+					// Layout pass: calculate draw bounds (stop before going past top of screen)
+					using (UI.BeginBoundsScope(draw: false))
 					{
-						string chipName = activeCollection.Chips[i];
-						UI.Button(chipName, ChipTheme, buttonLayoutPos, new Vector2(0, buttonHeight), false, true, false, Anchor.BottomLeft, false, 0);
-						buttonLayoutPos = UI.PrevBounds.TopLeft + Vector2.up * buttonSpacing;
+						Vector2 buttonLayoutPos = layoutOrigin;
 
-						// Stop if approaching top of screen (we'll draw the rest of the collection starting on a new line)
-						if (buttonLayoutPos.y > UI.Height - 0.1f) break;
+						for (int i = firstButtonIndex; i >= 0; i--)
+						{
+							string chipName = activeCollection.Chips[i];
+							UI.Button(chipName, ChipTheme, buttonLayoutPos, new Vector2(0, buttonHeight), false, true, false, Anchor.BottomLeft, false, 0);
+							buttonLayoutPos = UI.PrevBounds.TopLeft + Vector2.up * buttonSpacing;
 
-						collectionBounds = UI.GetCurrentBoundsScope();
-						numButtonsToDraw++;
+							// Stop if approaching top of screen (we'll draw the rest of the collection starting on a new line)
+							if (buttonLayoutPos.y > UI.Height - 0.1f) break;
+
+							collectionBounds = UI.GetCurrentBoundsScope();
+							numButtonsToDraw++;
+						}
 					}
+
+					if (expandLeft && !isFirstPartial)
+					{
+						collectionBounds = Bounds2D.Translate(collectionBounds, Vector2.left * collectionBounds.Width);
+					}
+
+					// Draw the collections (or as much as fit vertically), as well as a background panel
+					Bounds2D panelBounds = Bounds2D.Grow(collectionBounds, buttonSpacing * 2);
+					panelBounds = new Bounds2D(new Vector2(panelBounds.Min.x, barHeight), panelBounds.Max);
+					UI.DrawPanel(panelBounds, theme.StarredBarCol);
+					allBounds = Bounds2D.Grow(allBounds, panelBounds);
+
+					// Draw pop-up buttons, the first chip at the top
+					Vector2 bottomLeft = collectionBounds.BottomLeft;
+					int endIndex = firstButtonIndex - numButtonsToDraw + 1;
+					ButtonTheme chipTheme = ChipTheme;
+					DevChipInstance viewedChip = Project.ActiveProject.ViewedChip;
+					bool ignoreInputs = ContextMenu.HasFocus() || dragActive;
+					for (int i = firstButtonIndex; i >= endIndex; i--)
+					{
+						const float offsetX = 0.55f;
+						string chipName = activeCollection.Chips[i];
+						bool held = dragActive && dragFromPopup && ChipDescription.NameMatch(chipName, dragName);
+						bool enabled = viewedChip.CanAddSubchip(chipName) && !held;
+						if (UI.Button(chipName, chipTheme, bottomLeft, new Vector2(collectionBounds.Width, buttonHeight), enabled, false, false, Anchor.BottomLeft, true, offsetX, ignoreInputs))
+						{
+							pressedIndex = i;
+							pressedBounds = UI.PrevBounds;
+						}
+						else if (InputHelper.IsMouseDownThisFrame(MouseButton.Right) && UI.MouseInsideBounds(UI.PrevBounds))
+						{
+							ContextMenu.OpenBottomBarContextMenu(chipName, false, true);
+							openedContextMenu = true;
+						}
+
+						// Where a chip held over this one would go: above it or below it.
+						Bounds2D b = UI.PrevBounds;
+						if (dropping && mouse.x >= b.Left && mouse.x <= b.Right && mouse.y <= b.Top + buttonSpacing / 2 && mouse.y >= b.Bottom - buttonSpacing / 2)
+						{
+							bool above = mouse.y > b.Centre.y;
+							popupGap = above ? i : i + 1;
+							lineY = above ? b.Top + buttonSpacing / 2 : b.Bottom - buttonSpacing / 2;
+							lineLeft = new Vector2(b.Left, lineY);
+							lineWidth = b.Width;
+						}
+
+						bottomLeft = UI.PrevBounds.TopLeft + Vector2.up * buttonSpacing;
+					}
+
+					// Prepare for next part of the collection (if not all did fit on the screen)
+					firstButtonIndex -= numButtonsToDraw;
+					layoutOrigin = expandLeft ? panelBounds.BottomLeft : panelBounds.BottomRight;
+					isFirstPartial = false;
 				}
 
-				if (expandLeft && !isFirstPartial)
+				// The line where a held chip would go.
+				if (!float.IsNaN(lineY))
 				{
-					collectionBounds = Bounds2D.Translate(collectionBounds, Vector2.left * collectionBounds.Width);
+					popupLineY = float.IsNaN(popupLineY) ? lineY : UIMotion.Follow(popupLineY, lineY, 30);
+					popupLineLeft = lineLeft.x;
+					popupLineWidth = lineWidth;
+					PaintPopupLine();
 				}
-
-				// Draw the collections (or as much as fit vertically), as well as a background panel
-				Bounds2D panelBounds = Bounds2D.Grow(collectionBounds, buttonSpacing * 2);
-				panelBounds = new Bounds2D(new Vector2(panelBounds.Min.x, barHeight), panelBounds.Max);
-				UI.DrawPanel(panelBounds, theme.StarredBarCol);
-				int buttonIndex = DrawCollectionsPopupPartial(collectionBounds.BottomLeft, collectionBounds.Width, firstButtonIndex, numButtonsToDraw, ref openedContextMenu);
-				if (buttonIndex != -1) pressedIndex = buttonIndex;
-
-				// Prepare for next part of the collection (if not all did fit on the screen)
-				firstButtonIndex -= numButtonsToDraw;
-				layoutOrigin = expandLeft ? panelBounds.BottomLeft : panelBounds.BottomRight;
-				isFirstPartial = false;
+				else popupLineY = float.NaN;
 			}
+
+			popupBounds = allBounds;
+			popupShown = true;
 
 			if (!openedContextMenu)
 			{
 				if (pressedIndex != -1)
 				{
-					BeginChipCategoryDrag(activeCollection.Chips[pressedIndex], fromCollectionPopup: true, fromStandaloneStar: false);
+					string chipName = activeCollection.Chips[pressedIndex];
+					BeginDrag(chipName, chipName, false, true, pressedBounds);
 				}
-				else if (KeyboardShortcuts.CancelShortcutTriggered || (InputHelper.IsAnyMouseButtonDownThisFrame_IgnoreConsumed() && Time.frameCount != collectionInteractFrame && pendingChipDragName == null) || UIDrawer.ActiveMenu != UIDrawer.MenuType.None)
+				else if (KeyboardShortcuts.CancelShortcutTriggered || (InputHelper.IsAnyMouseButtonDownThisFrame_IgnoreConsumed() && Time.frameCount != collectionInteractFrame && dragName == null) || UIDrawer.ActiveMenu != UIDrawer.MenuType.None)
 				{
 					activeCollection = null;
 				}
 			}
 		}
 
-		static int DrawCollectionsPopupPartial(Vector2 bottomLeftCurr, float maxWidth, int startIndex, int count, ref bool openedContextMenu)
+		// Over the open collection, as it was drawn last frame.
+		static bool MouseOverPopup() => popupShown && UI.MouseInsideBounds(popupBounds);
+
+		static void BeginDrag(string name, string label, bool isCollection, bool fromPopup, Bounds2D bounds)
 		{
-			int pressedIndex = -1;
-			int endIndex = startIndex - count + 1;
-			ButtonTheme theme = ChipTheme;
-			DevChipInstance viewedChip = Project.ActiveProject.ViewedChip;
-			bool ignoreInputs = ContextMenu.HasFocus();
+			if (string.IsNullOrWhiteSpace(name)) return;
 
-			// Draw pop-up buttons
-			for (int i = startIndex; i >= endIndex; i--)
-			{
-				const float offsetX = 0.55f;
-				string chipName = activeCollection.Chips[i];
-				bool enabled = viewedChip.CanAddSubchip(chipName);
-				if (UI.Button(chipName, theme, bottomLeftCurr, new Vector2(maxWidth, buttonHeight), enabled, false, false, Anchor.BottomLeft, true, offsetX, ignoreInputs))
-				{
-					pressedIndex = i;
-				}
-				else if (InputHelper.IsMouseDownThisFrame(MouseButton.Right) && UI.MouseInsideBounds(UI.PrevBounds))
-				{
-					ContextMenu.OpenBottomBarContextMenu(chipName, false, true);
-					openedContextMenu = true;
-				}
-
-				bottomLeftCurr = UI.PrevBounds.TopLeft + Vector2.up * buttonSpacing;
-			}
-
-			return pressedIndex;
-		}
-
-		static void BeginChipCategoryDrag(string chipName, bool fromCollectionPopup, bool fromStandaloneStar)
-		{
-			if (string.IsNullOrWhiteSpace(chipName)) return;
-
-			pendingChipDragName = chipName;
-			pendingChipDragStartScreen = InputHelper.MousePos;
-			pendingChipDragFromCollectionPopup = fromCollectionPopup;
-			pendingChipDragFromStandaloneStar = fromStandaloneStar;
+			dragName = name;
+			dragLabel = label;
+			dragIsCollection = isCollection;
+			dragFromPopup = fromPopup;
+			dragActive = false;
+			dragPlacing = false;
+			dragStartScreen = InputHelper.MousePos;
+			dragGrab = bounds.BottomLeft - UI.ScreenToUISpace(InputHelper.MousePos);
+			dragWidth = isCollection || fromPopup ? MeasureButton(isCollection ? label : name, isCollection) : bounds.Width;
 			chipDragDropTarget = null;
 		}
 
-		static bool IsChipCategoryDragActive()
+		// Picks the pressed button up once the mouse has moved far enough, and over the board
+		// turns a held chip into the chip itself, following the mouse.
+		static void UpdateDrag(Project project)
 		{
-			if (pendingChipDragName == null) return false;
-			Vector2 delta = InputHelper.MousePos - pendingChipDragStartScreen;
-			return delta.sqrMagnitude >= chipDragThresholdPixels * chipDragThresholdPixels;
+			if (dragName == null) return;
+
+			if (!dragActive)
+			{
+				Vector2 delta = InputHelper.MousePos - dragStartScreen;
+				if (!InputHelper.IsMouseHeld(MouseButton.Left) || delta.sqrMagnitude < chipDragThresholdPixels * chipDragThresholdPixels) return;
+				dragActive = true;
+				// A collection that is moved does not stay open.
+				if (dragIsCollection) activeCollection = null;
+			}
+
+			if (!InputHelper.IsMouseHeld(MouseButton.Left)) return;
+
+			Vector2 mouse = UI.ScreenToUISpace(InputHelper.MousePos);
+			bool overBoard = !MouseIsOverBar() && !MouseOverPopup() && DesktopLayout.BoardRectUI.Contains(mouse);
+			bool canPlace = !dragIsCollection && project.CanEditViewedChip && project.chipLibrary.HasChip(dragName) && project.ViewedChip.CanAddSubchip(dragName);
+			if (overBoard && canPlace)
+			{
+				if (!dragPlacing)
+				{
+					project.controller.CancelEverything();
+					project.controller.StartPlacing(dragName);
+					SearchPopup.AddRecentChip(dragName);
+					dragPlacing = true;
+				}
+			}
+			else if (dragPlacing)
+			{
+				project.controller.CancelEverything();
+				dragPlacing = false;
+			}
 		}
 
-		static void FinalizeChipCategoryDrag(Project project)
+		static void FinalizeDrag(Project project)
 		{
-			if (pendingChipDragName == null) return;
+			if (dragName == null) return;
 
 			if (KeyboardShortcuts.CancelShortcutTriggered)
 			{
+				if (dragPlacing) project.controller.CancelEverything();
 				ClearChipCategoryDrag();
 				return;
 			}
 
 			if (!InputHelper.IsMouseUpThisFrame(MouseButton.Left)) return;
 
-			bool wasDrag = IsChipCategoryDragActive();
-			string chipName = pendingChipDragName;
-			bool sourceWasPopup = pendingChipDragFromCollectionPopup;
-			bool sourceWasStandaloneStar = pendingChipDragFromStandaloneStar;
-			ChipCollection target = chipDragDropTarget;
+			string chipName = dragName;
+			bool sourceWasPopup = dragFromPopup;
+			Vector2 mouse = UI.ScreenToUISpace(InputHelper.MousePos);
 
-			if (wasDrag)
+			if (!dragActive)
 			{
-				if (target != null)
+				// A click: the chip follows the mouse, to be placed with a click on the board.
+				if (!dragIsCollection && project.chipLibrary.HasChip(chipName))
 				{
-					MoveChipToCollection(project, chipName, target, sourceWasStandaloneStar);
-				}
-				else if (sourceWasPopup && IsStandaloneBarDropTarget())
-				{
-					ExtractChipToStandaloneBar(project, chipName);
+					project.controller.StartPlacing(project.chipLibrary.GetChipDescription(chipName));
+
+					if (sourceWasPopup && KeyboardShortcuts.MultiModeHeld)
+					{
+						closeActiveCollectionMultiModeExit = true;
+					}
+					else
+					{
+						activeCollection = null;
+					}
 				}
 			}
-			else
+			else if (dragPlacing)
 			{
-				project.controller.StartPlacing(project.chipLibrary.GetChipDescription(chipName));
-
-				if (sourceWasPopup && KeyboardShortcuts.MultiModeHeld)
+				bool overBoard = !MouseIsOverBar() && !MouseOverPopup() && DesktopLayout.BoardRectUI.Contains(mouse);
+				if (overBoard) project.controller.TryFinishPlacing(); // overlapping something: it stays on the mouse to be placed with a click
+				else project.controller.CancelEverything();
+				if (sourceWasPopup && !KeyboardShortcuts.MultiModeHeld) activeCollection = null;
+			}
+			else if (chipDragDropTarget != null)
+			{
+				MoveChipToCollection(project, chipName, chipDragDropTarget, chipDragDropTarget.Chips.Count, !sourceWasPopup, chipDragDropTargetLeft);
+			}
+			else if (popupGap >= 0 && activeCollection != null)
+			{
+				MoveChipToCollection(project, chipName, activeCollection, popupGap, !sourceWasPopup, collectionPopupBottomLeft.x);
+			}
+			else if (MouseIsOverBar() && barSlot >= 0)
+			{
+				if (sourceWasPopup)
 				{
-					closeActiveCollectionMultiModeExit = true;
+					ExtractChipToStandaloneBar(project, chipName);
+					PutStarAt(project, chipName, false, barSlot);
 				}
-				else
-				{
-					activeCollection = null;
-				}
+				else PutStarAt(project, dragName, dragIsCollection, barSlot);
 			}
 
 			ClearChipCategoryDrag();
 		}
 
-		static bool IsStandaloneBarDropTarget()
+		// Stars an item (if it is not already) and puts it at a place in the bar, counted among the
+		// other starred items.
+		static void PutStarAt(Project project, string name, bool isCollection, int slot)
 		{
-			return pendingChipDragFromCollectionPopup &&
-			       IsChipCategoryDragActive() &&
-			       chipDragDropTarget == null &&
-			       MouseIsOverBar();
+			bool changed = false;
+			int from = project.description.StarredIndex(name, isCollection);
+			if (from < 0)
+			{
+				project.SetStarred(name, true, isCollection, autoSave: false);
+				from = project.description.StarredList.Count - 1;
+				changed = true;
+			}
+
+			int gap = slot >= from ? slot + 1 : slot;
+			changed |= project.description.MoveStarred(from, gap);
+			if (changed) project.SaveCurrentProjectDescription();
+		}
+
+		// A chip dragged from the parts panel is over the bar this frame.
+		public static void ShowDragFromPanel(string chipName)
+		{
+			panelDragChip = chipName;
+			panelDragFrame = Time.frameCount;
+		}
+
+		// The chip dragged from the parts panel was let go over the bar: it is starred where the
+		// bar made room for it, or goes into the collection it was held over.
+		public static void DropFromPanel(Project project, string chipName)
+		{
+			if (panelDropTarget != null)
+			{
+				MoveChipToCollection(project, chipName, panelDropTarget, panelDropTarget.Chips.Count, false, panelDropTargetLeft);
+			}
+			else if (panelSlot >= 0)
+			{
+				PutStarAt(project, chipName, false, panelSlot);
+			}
+
+			panelSlot = -1;
+			panelDropTarget = null;
+			panelDragChip = null;
 		}
 
 		static void ExtractChipToStandaloneBar(Project project, string chipName)
@@ -605,30 +887,12 @@ namespace DLS.Graphics
 			return created;
 		}
 
-		static void MoveChipToCollection(Project project, string chipName, ChipCollection target, bool removeStandaloneStar)
+		// Puts a chip into a gap of a collection (it leaves the one it was in) and opens that
+		// collection to show where it went. A chip that was starred on its own is not any more
+		// when it was dragged from the bar.
+		static void MoveChipToCollection(Project project, string chipName, ChipCollection target, int gap, bool removeStandaloneStar, float popupLeft)
 		{
-			bool modified = false;
-
-			foreach (ChipCollection collection in project.description.ChipCollections)
-			{
-				if (collection == target) continue;
-
-				for (int i = collection.Chips.Count - 1; i >= 0; i--)
-				{
-					if (ChipDescription.NameMatch(collection.Chips[i], chipName))
-					{
-						collection.Chips.RemoveAt(i);
-						modified = true;
-					}
-				}
-			}
-
-			bool alreadyInTarget = target.Chips.Exists(name => ChipDescription.NameMatch(name, chipName));
-			if (!alreadyInTarget)
-			{
-				target.Chips.Add(chipName);
-				modified = true;
-			}
+			bool modified = project.description.MoveChipToCollection(chipName, target, gap);
 
 			if (removeStandaloneStar && project.description.IsStarred(chipName, false))
 			{
@@ -641,6 +905,7 @@ namespace DLS.Graphics
 				project.SaveCurrentProjectDescription();
 			}
 
+			if (activeCollection != target) collectionPopupBottomLeft = new Vector2(popupLeft, barHeight);
 			activeCollection = target;
 			collectionInteractFrame = Time.frameCount;
 			closeActiveCollectionMultiModeExit = false;
@@ -657,51 +922,46 @@ namespace DLS.Graphics
 			UI.OverridePreviousBounds(bounds);
 		}
 
-		static void DrawChipCategoryDragGhost()
+		// The held button, under the mouse; over the bar it stays in the row. Drawn last, above
+		// everything. Over the board the chip itself follows the mouse instead.
+		public static void DrawDragGhost()
 		{
-			if (!IsChipCategoryDragActive()) return;
+			if (!dragActive || dragPlacing || dragName == null) return;
 
-			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
-			string text = chipDragDropTarget != null
-				? $"{pendingChipDragName}  ->  {chipDragDropTarget.Name}"
-				: IsStandaloneBarDropTarget()
-					? $"{pendingChipDragName}  ->  STARRED"
-					: pendingChipDragName;
+			ButtonTheme theme = ChipTheme;
+			Vector2 mouse = UI.ScreenToUISpace(InputHelper.MousePos);
+			Vector2 bottomLeft = mouse + dragGrab;
+			if (MouseIsOverBar() && chipDragDropTarget == null) bottomLeft.y = padY;
+			Vector2 size = new(dragWidth, buttonHeight);
 
-			Vector2 textSize = UI.CalculateTextSize(text, theme.FontSizeRegular * 0.8f, theme.FontBold);
-			Vector2 size = textSize + new Vector2(1.6f, 1.0f);
-			Vector2 pos = UI.ScreenToUISpace(InputHelper.MousePos) + new Vector2(0.8f, 1.2f);
-
-			UI.DrawPanel(pos, size, theme.MenuPanelCol, Anchor.BottomLeft);
+			UI.DrawRoundedPanel(bottomLeft + new Vector2(0.15f, -0.2f), size, new Color(0, 0, 0, 0.35f), Anchor.BottomLeft);
+			UI.DrawRoundedPanel(bottomLeft - Vector2.one * 0.07f, size + Vector2.one * 0.14f, JangsUI.Accent, Anchor.BottomLeft);
+			UI.DrawRoundedPanel(bottomLeft, size, theme.buttonCols.hover, Anchor.BottomLeft);
 			Bounds2D bounds = UI.PrevBounds;
-			UI.DrawText(
-				text,
-				theme.FontBold,
-				theme.FontSizeRegular * 0.8f,
-				bounds.CentreLeft + Vector2.right * 0.8f,
-				Anchor.TextCentreLeft,
-				Color.white);
+			string text = dragIsCollection ? dragLabel : dragName;
+			UI.DrawText(text, theme.font, theme.fontSize, bounds.Centre + Vector2.right * (dragIsCollection ? -0.2f : 0), Anchor.TextFirstLineCentre, theme.textCols.hover);
+
+			if (popupShown) PaintPopupLine();
+
+			// Over a collection: where it goes.
+			if (chipDragDropTarget != null)
+			{
+				DesktopTheme.Text("\u2192 " + chipDragDropTarget.Name, bounds.CentreTop + Vector2.up * 0.75f, 0.42f, JangsUI.Gold, Anchor.TextCentre, true);
+			}
 		}
 
 		static void ClearChipCategoryDrag()
 		{
-			pendingChipDragName = null;
-			pendingChipDragFromCollectionPopup = false;
-			pendingChipDragFromStandaloneStar = false;
+			dragName = null;
+			dragLabel = null;
+			dragActive = false;
+			dragPlacing = false;
+			dragFromPopup = false;
+			dragIsCollection = false;
 			chipDragDropTarget = null;
-		}
-
-		static ChipCollection GetChipCollectionByName(string name)
-		{
-			foreach (ChipCollection c in Project.ActiveProject.description.ChipCollections)
-			{
-				if (ChipDescription.NameMatch(c.Name, name))
-				{
-					return c;
-				}
-			}
-
-			throw new Exception("Failed to find collection with name: " + name);
+			barSlot = -1;
+			popupGap = -1;
+			popupLineY = float.NaN;
 		}
 
 		public static bool MouseIsOverBar() => InputHelper.MouseInBounds_ScreenSpace(barBounds_ScreenSpace);
@@ -760,6 +1020,11 @@ namespace DLS.Graphics
 			chipBarTotalWidthLastFrame = 0;
 			isDraggingChipBar = false;
 			activeCollection = null;
+			popupRevealFor = null;
+			slidX.Clear();
+			buttonWidths.Clear();
+			panelSlot = -1;
+			panelDropTarget = null;
 			ClearChipCategoryDrag();
 		}
 	}

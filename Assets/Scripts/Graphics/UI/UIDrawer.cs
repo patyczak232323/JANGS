@@ -78,6 +78,7 @@ namespace DLS.Graphics
 		static void DrawProjectMenus(Project project)
 		{
 			MenuType menuToDraw = ActiveMenu; // cache state in case it changes while drawing/updating the menus
+			DesktopLayout.Animate(project);
 
 			// The editor's bars and side panels; full-screen tools cover them.
 			bool drawEditorChrome = menuToDraw is not MenuType.ChipCustomization and not MenuType.SimulationDiagnostics;
@@ -118,6 +119,8 @@ namespace DLS.Graphics
 			if (drawEditorChrome)
 			{
 				UI.StartNewLayer();
+				DesktopPartsPanel.DrawDragGhost(project);
+				BottomBarUI.DrawDragGhost();
 				DesktopTheme.DrawHint();
 			}
 		}
@@ -195,6 +198,7 @@ namespace DLS.Graphics
 			ChipLibraryMenu.Reset();
 			SearchPopup.Reset();
 			DesktopPartsPanel.Reset();
+			DesktopLayout.ResetAnimation();
 			MobileUI.Reset();
 		}
 	}

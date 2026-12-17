@@ -51,49 +51,59 @@ jobs:
           set -euo pipefail
 
           # The latest full release (pre-releases such as android-unofficial are skipped).
-          # A push that comes before the first release (or before the release workflow has
-          # published one) has no browser build to take. Then the site that is live stays
-          # as it is; this workflow runs again when "Build and Release" finishes.
+          # Before the first release there is no browser build to take: the site is still
+          # published, with "coming soon" in place of the version and of the browser build.
+          # This workflow runs again when "Build and Release" finishes.
+          tag=""
           if ! tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>release-error.txt)"; then
-            if grep -q "release not found" release-error.txt; then
-              echo "::notice::No release yet, so nothing is published now. The site is published when the release workflow finishes."
-              echo "skip=true" >> "$GITHUB_OUTPUT"
-              exit 0
+            if ! grep -q "release not found" release-error.txt; then
+              cat release-error.txt >&2
+              exit 1
             fi
-            cat release-error.txt >&2
-            exit 1
+            tag=""
           fi
           echo "skip=false" >> "$GITHUB_OUTPUT"
-          echo "Latest release: $tag"
 
           mkdir -p _site/images
           cp -R site/. _site/
           cp Docs/logo.png Docs/images/*.png _site/images/
 
-          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern JANGS-WebGL.zip --dir webgl
-          unzip -q webgl/JANGS-WebGL.zip -d webgl/unpacked
+          if [ -z "$tag" ]; then
+            echo "::notice::No release yet: the site is published without the browser build."
+            mv _site/play/soon.html _site/play/index.html
+            find _site -name '*.html' -exec sed -i \
+              -e 's/Version __VERSION__/First release coming soon/g' \
+              -e 's/Wersja __VERSION__/Pierwsze wydanie wkrótce/g' \
+              -e 's/__VERSION__/0.0.0/g' {} +
+          else
+            echo "Latest release: $tag"
+            rm _site/play/soon.html
 
-          # The zip holds <name>/Build/<name>.*; play/index.html loads them as __BUILD_NAME__.*.
-          loader="$(find webgl/unpacked -type f -name '*.loader.js' -print -quit)"
-          if [ -z "$loader" ]; then
-            echo "::error::No .loader.js in the WebGL zip of $tag"
-            find webgl/unpacked -type f -print
-            exit 1
-          fi
-          build_dir="$(dirname "$loader")"
-          build_name="$(basename "$loader" .loader.js)"
-          for file in "$build_name.data.unityweb" "$build_name.framework.js.unityweb" "$build_name.wasm.unityweb"; do
-            if [ ! -f "$build_dir/$file" ]; then
-              echo "::error::$file not found in the WebGL zip of $tag. Update site/play/index.html to the new file names."
-              ls -la "$build_dir"
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern JANGS-WebGL.zip --dir webgl
+            unzip -q webgl/JANGS-WebGL.zip -d webgl/unpacked
+
+            # The zip holds <name>/Build/<name>.*; play/index.html loads them as __BUILD_NAME__.*.
+            loader="$(find webgl/unpacked -type f -name '*.loader.js' -print -quit)"
+            if [ -z "$loader" ]; then
+              echo "::error::No .loader.js in the WebGL zip of $tag"
+              find webgl/unpacked -type f -print
               exit 1
             fi
-          done
-          cp -R "$build_dir" _site/play/Build
-          find _site -name '*.html' -exec sed -i "s/__BUILD_NAME__/$build_name/g" {} +
+            build_dir="$(dirname "$loader")"
+            build_name="$(basename "$loader" .loader.js)"
+            for file in "$build_name.data.unityweb" "$build_name.framework.js.unityweb" "$build_name.wasm.unityweb"; do
+              if [ ! -f "$build_dir/$file" ]; then
+                echo "::error::$file not found in the WebGL zip of $tag. Update site/play/index.html to the new file names."
+                ls -la "$build_dir"
+                exit 1
+              fi
+            done
+            cp -R "$build_dir" _site/play/Build
+            find _site -name '*.html' -exec sed -i "s/__BUILD_NAME__/$build_name/g" {} +
 
-          version="${tag#v}"
-          find _site -name '*.html' -exec sed -i "s/__VERSION__/$version/g" {} +
+            version="${tag#v}"
+            find _site -name '*.html' -exec sed -i "s/__VERSION__/$version/g" {} +
+          fi
 
           # GitHub Pages would otherwise run Jekyll over the files.
           touch _site/.nojekyll

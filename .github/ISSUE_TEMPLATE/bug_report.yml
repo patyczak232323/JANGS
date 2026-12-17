@@ -27,7 +27,7 @@ body:
     attributes:
       label: JANGS version
       description: Shown at the bottom of the start screen.
-      placeholder: v1.0.1
+      placeholder: v1.1.0
     validations:
       required: true
   - type: dropdown

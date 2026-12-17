@@ -94,6 +94,8 @@ port.sendall(b"hello")
 print(port.recv(100))
 ```
 
+More about PORT, with an echo circuit to try: [Docs/port.md](Docs/port.md).
+
 ## Where it comes from
 
 JANGS started from Sebastian Lague's [Digital Logic Sim](https://github.com/SebLague/Digital-Logic-Sim), the simulator from his *Exploring How Computers Work* videos, and has grown into a project of its own:

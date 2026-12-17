@@ -67,7 +67,7 @@ Przy pierwszym uruchomieniu JANGS instaluje trzy przykładowe projekty. Są zbud
 
 **ROM z pliku.** Kliknij ROM prawym przyciskiem, wybierz Edytuj, naciśnij Otwórz folder i wrzuć tam plik. Potem wybierz go w polu Plik z programem. Gdy plik się zmieni, ROM wczyta go od nowa, a symulacja zacznie się od początku, więc możesz trzymać własny asembler otwarty obok JANGS. Pliki `.hex`/`.txt` (słowa 16-bitowe szesnastkowo, jak w Logisimie i `$readmemh` Veriloga) i `.bin`.
 
-**Układ PORT** wymienia bajty z każdym programem, który połączy się przez TCP z `127.0.0.1`. Numer portu ustawisz w Edytuj (na start 5050). Połączyć się mogą tylko programy z tego samego komputera. Opis pinów i przykład w Pythonie: [README po angielsku](README.md#programs-and-ports).
+**Układ PORT** wymienia bajty z każdym programem, który połączy się przez TCP z `127.0.0.1`. Numer portu ustawisz w Edytuj (na start 5050). Połączyć się mogą tylko programy z tego samego komputera. Pełny opis po polsku, z pinami, przykładami i obwodem echa: [Docs/port.pl.md](Docs/port.pl.md).
 
 <p align="center"><img src="Docs/images/next/port-pl.png" alt="Układ PORT czekający na połączenie przez TCP" width="700"></p>
 

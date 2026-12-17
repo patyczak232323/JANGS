@@ -44,6 +44,71 @@ namespace DLS.Description
 
 			return false;
 		}
+
+		public int StarredIndex(string name, bool isCollection)
+		{
+			for (int i = 0; i < StarredList.Count; i++)
+			{
+				if (StarredList[i].IsCollection == isCollection && ChipDescription.NameMatch(name, StarredList[i].Name)) return i;
+			}
+
+			return -1;
+		}
+
+		// Moves a starred item to a gap between items: 0 is before the first, Count after the
+		// last, counted as the list is before the move. Returns whether the order changed.
+		public bool MoveStarred(int from, int gap)
+		{
+			if (from < 0 || from >= StarredList.Count) return false;
+			int to = Math.Clamp(gap > from ? gap - 1 : gap, 0, StarredList.Count - 1);
+			if (to == from) return false;
+
+			StarredItem item = StarredList[from];
+			StarredList.RemoveAt(from);
+			StarredList.Insert(to, item);
+			return true;
+		}
+
+		// Puts a chip into a gap of a collection (0 before its first chip, Count after its last,
+		// counted as the collection is before the move). A chip is in one collection only, so it
+		// leaves the one it was in. Returns whether anything changed.
+		public bool MoveChipToCollection(string chipName, ChipCollection target, int gap)
+		{
+			string before = string.Join("\n", target.Chips);
+			bool leftOther = false;
+			string stored = chipName; // as the collection spells it
+			int insertAt = Math.Clamp(gap, 0, target.Chips.Count);
+
+			foreach (ChipCollection collection in ChipCollections)
+			{
+				for (int i = collection.Chips.Count - 1; i >= 0; i--)
+				{
+					if (!ChipDescription.NameMatch(collection.Chips[i], chipName)) continue;
+					stored = collection.Chips[i];
+					if (collection == target)
+					{
+						if (i < insertAt) insertAt--;
+					}
+					else leftOther = true;
+
+					collection.Chips.RemoveAt(i);
+				}
+			}
+
+			target.Chips.Insert(Math.Clamp(insertAt, 0, target.Chips.Count), stored);
+			return leftOther || before != string.Join("\n", target.Chips);
+		}
+
+		public ChipCollection FindCollection(string name)
+		{
+			if (ChipCollections == null) return null;
+			foreach (ChipCollection collection in ChipCollections)
+			{
+				if (ChipDescription.NameMatch(collection.Name, name)) return collection;
+			}
+
+			return null;
+		}
 	}
 
 	public struct StarredItem

@@ -62,14 +62,45 @@ namespace DLS.Graphics
 		public static void TogglePartsPanel() => PartsPanelOpen = !PartsPanelOpen;
 		public static void ToggleInspector() => InspectorOpen = !InspectorOpen;
 
-		// The board between the bars and the open panels, in UI units.
+		// ---- Sliding ----
+		// The side panels slide in from their edge of the screen and back out. 0 is out of sight,
+		// 1 fully in; -1 until the first frame, so a panel that starts open does not slide in.
+
+		const float SlideSeconds = 0.24f;
+		static float partsSlide = -1;
+		static float inspectorSlide = -1;
+		static int slideFrame = -1;
+
+		// Moves the panels a frame's worth towards where they should be. Called once a frame,
+		// before anything is drawn.
+		public static void Animate(Project project)
+		{
+			if (slideFrame == Time.frameCount) return;
+			slideFrame = Time.frameCount;
+			partsSlide = SlideTowards(partsSlide, PartsPanelShown(project));
+			inspectorSlide = SlideTowards(inspectorSlide, InspectorShown(project));
+		}
+
+		static float SlideTowards(float slide, bool shown)
+		{
+			float target = shown ? 1 : 0;
+			return slide < 0 ? target : Mathf.MoveTowards(slide, target, UIMotion.Step(SlideSeconds));
+		}
+
+		// Opening a project shows the panels where they are, without sliding.
+		public static void ResetAnimation() => partsSlide = inspectorSlide = -1;
+
+		// How much of each panel is on screen, eased: 0 hidden, 1 all of it.
+		public static float PartsPanelReveal => partsSlide < 0 ? (PartsPanelShown(Project.ActiveProject) ? 1 : 0) : UIMotion.EaseInOut(partsSlide);
+		public static float InspectorReveal => inspectorSlide < 0 ? (InspectorShown(Project.ActiveProject) ? 1 : 0) : UIMotion.EaseInOut(inspectorSlide);
+
+		// The board between the bars and the panels, as far as they are on screen, in UI units.
 		public static Rect BoardRectUI
 		{
 			get
 			{
-				Project project = Project.ActiveProject;
-				float left = PartsPanelShown(project) ? PartsPanelWidth : 0;
-				float right = CanvasWidth - (InspectorShown(project) ? InspectorWidth : 0);
+				float left = PartsPanelWidth * PartsPanelReveal;
+				float right = CanvasWidth - InspectorWidth * InspectorReveal;
 				return Rect.MinMaxRect(left, BottomBarUI.barHeight, right, CanvasHeight - TopBarHeight);
 			}
 		}
@@ -96,6 +127,30 @@ namespace DLS.Graphics
 				return new Rect(canvasMin.x + board.xMin * scale, canvasMin.y + board.yMin * scale, board.width * scale, board.height * scale);
 			}
 		}
+	}
+
+	// Timing for the interface's movements, the same whatever the frame rate.
+	public static class UIMotion
+	{
+		// How far, 0 to 1, something that takes this long moves in one frame. A slow frame
+		// counts as a tenth of a second, so nothing jumps after a hitch.
+		public static float Step(float seconds) => Mathf.Min(Time.unscaledDeltaTime, 0.1f) / seconds;
+
+		// Fast at first, gently into place.
+		public static float EaseOut(float t) => 1 - (1 - t) * (1 - t) * (1 - t);
+
+		// Gently away, fast in the middle, gently into place.
+		public static float EaseInOut(float t) => t < 0.5f ? 4 * t * t * t : 1 - Mathf.Pow(-2 * t + 2, 3) / 2;
+
+		// Moves a value towards a target that can change while it moves (a button sliding to
+		// its new place): most of the way in about a tenth of a second, then exactly there.
+		public static float Follow(float value, float target, float sharpness = 18)
+		{
+			float next = Mathf.Lerp(value, target, 1 - Mathf.Exp(-sharpness * Mathf.Min(Time.unscaledDeltaTime, 0.1f)));
+			return Mathf.Abs(next - target) < 0.005f ? target : next;
+		}
+
+		public static Color WithAlpha(Color col, float alpha) => new(col.r, col.g, col.b, col.a * alpha);
 	}
 
 	// Buttons and text of the desktop editor's bars and panels.

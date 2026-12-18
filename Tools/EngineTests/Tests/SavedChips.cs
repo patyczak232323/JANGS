@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace DLS.Tests
 {
-	// Chips the tests load from saved files: the example projects that come with JANGS
+	// Chips the tests load from saved files: the example projects that come with Sandwired
 	// (Assets/Resources/BundledProjects) and the chips in Fixtures/Chips. Every call reads
 	// new copies, so no test shares an object with another.
 	public static class SavedChips

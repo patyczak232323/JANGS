@@ -7,11 +7,11 @@ namespace DLS.Tests
 	{
 		const string ReleaseJson = @"{
   ""tag_name"": ""v0.5.0"",
-  ""html_url"": ""https://github.com/patyczak232323/JANGS/releases/tag/v0.5.0"",
+  ""html_url"": ""https://github.com/patyczak232323/Sandwired/releases/tag/v0.5.0"",
   ""assets"": [
-    { ""name"": ""JANGS-Windows-x64.zip"", ""size"": 52000000, ""browser_download_url"": ""https://github.com/patyczak232323/JANGS/releases/download/v0.5.0/JANGS-Windows-x64.zip"" },
-    { ""name"": ""JANGS-Linux-x86_64.zip"", ""size"": 61000000, ""browser_download_url"": ""https://github.com/patyczak232323/JANGS/releases/download/v0.5.0/JANGS-Linux-x86_64.zip"" },
-    { ""name"": ""JANGS-Android-arm64.apk"", ""size"": 40000000, ""browser_download_url"": ""https://github.com/patyczak232323/JANGS/releases/download/v0.5.0/JANGS-Android-arm64.apk"" }
+    { ""name"": ""Sandwired-Windows-x64.zip"", ""size"": 52000000, ""browser_download_url"": ""https://github.com/patyczak232323/Sandwired/releases/download/v0.5.0/Sandwired-Windows-x64.zip"" },
+    { ""name"": ""Sandwired-Linux-x86_64.zip"", ""size"": 61000000, ""browser_download_url"": ""https://github.com/patyczak232323/Sandwired/releases/download/v0.5.0/Sandwired-Linux-x86_64.zip"" },
+    { ""name"": ""Sandwired-Android-arm64.apk"", ""size"": 40000000, ""browser_download_url"": ""https://github.com/patyczak232323/Sandwired/releases/download/v0.5.0/Sandwired-Android-arm64.apk"" }
   ]
 }";
 
@@ -25,7 +25,7 @@ namespace DLS.Tests
 			Assert.IsFalse(release.IsNewerThan("0.5.0"));
 
 			Assert.IsTrue(release.TryGetAsset(UpdatePlatform.Windows, out string url, out long size));
-			StringAssert.EndsWith("/JANGS-Windows-x64.zip", url);
+			StringAssert.EndsWith("/Sandwired-Windows-x64.zip", url);
 			Assert.AreEqual(52000000, size);
 			Assert.IsTrue(release.TryGetAsset(UpdatePlatform.Android, out url, out _));
 			StringAssert.EndsWith(".apk", url);
@@ -37,9 +37,9 @@ namespace DLS.Tests
 		{
 			string hex = new string('a', 32) + new string('0', 32);
 			ReleaseInfo release = ReleaseInfo.Parse(@"{ ""tag_name"": ""v1.0.0"", ""assets"": [
-  { ""name"": ""JANGS-Linux-x86_64.zip"", ""size"": 3, ""digest"": ""sha256:" + hex.ToUpperInvariant() + @""", ""browser_download_url"": ""https://example.invalid/l.zip"" },
-  { ""name"": ""JANGS-Windows-x64.zip"", ""size"": 3, ""digest"": ""sha256:nothex"", ""browser_download_url"": ""https://example.invalid/w.zip"" },
-  { ""name"": ""JANGS-Android-arm64.apk"", ""size"": 3, ""browser_download_url"": ""https://example.invalid/a.apk"" }
+  { ""name"": ""Sandwired-Linux-x86_64.zip"", ""size"": 3, ""digest"": ""sha256:" + hex.ToUpperInvariant() + @""", ""browser_download_url"": ""https://example.invalid/l.zip"" },
+  { ""name"": ""Sandwired-Windows-x64.zip"", ""size"": 3, ""digest"": ""sha256:nothex"", ""browser_download_url"": ""https://example.invalid/w.zip"" },
+  { ""name"": ""Sandwired-Android-arm64.apk"", ""size"": 3, ""browser_download_url"": ""https://example.invalid/a.apk"" }
 ] }");
 
 			Assert.IsTrue(release.TryGetSha256(UpdatePlatform.Linux, out string sha256));
@@ -75,17 +75,18 @@ namespace DLS.Tests
 			foreach (UpdatePlatform platform in new[] { UpdatePlatform.Windows, UpdatePlatform.Linux, UpdatePlatform.Android })
 			{
 				StringAssert.Contains(ReleaseInfo.AssetName(platform), workflow, platform.ToString());
+				StringAssert.Contains(ReleaseInfo.AssetName(platform, true), workflow, platform + " (JANGS install)");
 			}
 		}
 
 		[Test]
 		public void LinuxScriptWaitsCopiesAndRestarts()
 		{
-			string script = UpdateInstallScript.Create(UpdatePlatform.Linux, 4242, "/tmp/up/files", "/tmp/up", "/opt/JANGS it's $(x)", "JANGS");
+			string script = UpdateInstallScript.Create(UpdatePlatform.Linux, 4242, "/tmp/up/files", "/tmp/up", "/opt/Sandwired it's $(x)", "Sandwired");
 			StringAssert.StartsWith("#!/bin/sh\n", script);
 			StringAssert.Contains("while kill -0 4242", script);
-			StringAssert.Contains("cp -R '/tmp/up/files/.' '/opt/JANGS it'\\''s $(x)'", script);
-			StringAssert.Contains("chmod +x '/opt/JANGS it'\\''s $(x)/JANGS'", script);
+			StringAssert.Contains("cp -R '/tmp/up/files/.' '/opt/Sandwired it'\\''s $(x)'", script);
+			StringAssert.Contains("chmod +x '/opt/Sandwired it'\\''s $(x)/Sandwired'", script);
 			StringAssert.Contains("rm -rf '/tmp/up'", script);
 			// A failed copy leaves the marker and starts the installed version again.
 			StringAssert.Contains(": > '/tmp/up/" + UpdateInstallScript.FailedMarker + "'", script);
@@ -96,10 +97,10 @@ namespace DLS.Tests
 		[Test]
 		public void WindowsScriptWaitsCopiesAndRestarts()
 		{
-			string script = UpdateInstallScript.Create(UpdatePlatform.Windows, 4242, @"C:\Temp\up\files", @"C:\Temp\up", @"C:\Games\JANGS", "JANGS.exe");
+			string script = UpdateInstallScript.Create(UpdatePlatform.Windows, 4242, @"C:\Temp\up\files", @"C:\Temp\up", @"C:\Games\Sandwired", "Sandwired.exe");
 			StringAssert.Contains("PID eq 4242", script);
-			StringAssert.Contains(@"robocopy ""C:\Temp\up\files"" ""C:\Games\JANGS"" /E", script);
-			StringAssert.Contains(@"start """" ""C:\Games\JANGS\JANGS.exe""", script);
+			StringAssert.Contains(@"robocopy ""C:\Temp\up\files"" ""C:\Games\Sandwired"" /E", script);
+			StringAssert.Contains(@"start """" ""C:\Games\Sandwired\Sandwired.exe""", script);
 			StringAssert.Contains(@"type nul > ""C:\Temp\up\" + UpdateInstallScript.FailedMarker + @"""", script);
 			StringAssert.DoesNotContain("pause", script);
 			StringAssert.DoesNotContain("\r\r", script);

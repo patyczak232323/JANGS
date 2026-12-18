@@ -5,13 +5,13 @@ using DLS.Game;
 namespace DLS.Simulation
 {
 	/// <summary>
-	/// Single public integration point for the JANGS simulation runtime.
+	/// Single public integration point for the Sandwired simulation runtime.
 	///
 	/// Editor/game code should depend on this type instead of calling the
 	/// deterministic solver or the legacy low-level simulator directly.
 	/// Runtime implementation details remain free to change behind this API.
 	/// </summary>
-	public static class JangsEngine
+	public static class SandwiredEngine
 	{
 		public readonly struct DiagnosticsSnapshot
 		{

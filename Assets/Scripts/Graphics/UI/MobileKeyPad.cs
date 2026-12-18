@@ -15,7 +15,7 @@ namespace DLS.Graphics
 	// key while a finger holds it. The KEYS button among the view tools hides and shows the pad.
 	public static class MobileKeyPad
 	{
-		public const string PrefOpen = "jangs.mobile.keyPadOpen";
+		public const string PrefOpen = "sandwired.mobile.keyPadOpen";
 		const float Gap = 0.5f;
 		const float Margin = 1f;
 

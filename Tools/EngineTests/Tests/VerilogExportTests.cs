@@ -90,7 +90,7 @@ namespace DLS.Tests
 			Assert.IsTrue(table.Supported, table.UnsupportedReason);
 
 			string design = VerilogExporter.Export(chip, library, out string top);
-			tempDirectory ??= Path.Combine(Path.GetTempPath(), "JangsVerilog_" + Guid.NewGuid().ToString("N"));
+			tempDirectory ??= Path.Combine(Path.GetTempPath(), "SandwiredVerilog_" + Guid.NewGuid().ToString("N"));
 			Directory.CreateDirectory(tempDirectory);
 			string designPath = Path.Combine(tempDirectory, "design.v");
 			string benchPath = Path.Combine(tempDirectory, "bench.v");

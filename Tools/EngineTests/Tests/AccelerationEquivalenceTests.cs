@@ -36,7 +36,7 @@ namespace DLS.Tests
 		[TearDown]
 		public void TearDown()
 		{
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 			if (tempDirectory != null && Directory.Exists(tempDirectory)) Directory.Delete(tempDirectory, true);
 			tempDirectory = null;
 		}
@@ -209,7 +209,7 @@ namespace DLS.Tests
 				for (int i = 0; i < inputs.Length; i++) circuit.Set(inputs[i], values[i]);
 				circuit.Step();
 
-				JangsEngine.DiagnosticsSnapshot d = circuit.Diagnostics;
+				SandwiredEngine.DiagnosticsSnapshot d = circuit.Diagnostics;
 				trace.CacheHits += d.CacheHits;
 				trace.CacheMisses += d.CacheMisses;
 				trace.JitHits += d.JitHits;
@@ -219,7 +219,7 @@ namespace DLS.Tests
 				trace.Outputs.Add(outputs.Select(circuit.Get).ToArray());
 			}
 
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 			return trace;
 		}
 
@@ -267,7 +267,7 @@ namespace DLS.Tests
 
 		string TempCachePath()
 		{
-			tempDirectory ??= Path.Combine(Path.GetTempPath(), "JangsLutTests_" + Guid.NewGuid().ToString("N"));
+			tempDirectory ??= Path.Combine(Path.GetTempPath(), "SandwiredLutTests_" + Guid.NewGuid().ToString("N"));
 			Directory.CreateDirectory(tempDirectory);
 			return Path.Combine(tempDirectory, "Alu4.dlscache");
 		}

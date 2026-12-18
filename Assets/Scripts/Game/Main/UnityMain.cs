@@ -10,7 +10,7 @@ namespace DLS.Game
 	public class UnityMain : MonoBehaviour
 	{
 		// Keep the Unity render/UI loop from running flat-out on one CPU core.
-		// Simulation runs on its own thread, so this does not cap JANGS simulation SPS.
+		// Simulation runs on its own thread, so this does not cap Sandwired simulation SPS.
 		const int TargetRenderFrameRate = 60;
 		[Header("Dev Settings (editor only)")]
 		public bool openSaveDirectory;
@@ -183,7 +183,7 @@ namespace DLS.Game
 		// Ensure static stuff gets properly reset (on account of domain-reloading being disabled in editor)
 		static void ResetStatics()
 		{
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 			UIDrawer.Reset();
 			InteractionState.Reset();
 			CameraController.Reset();

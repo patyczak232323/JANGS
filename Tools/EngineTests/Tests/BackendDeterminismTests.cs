@@ -19,7 +19,7 @@ namespace DLS.Tests
 		{
 			SimKeyboardHelper.ClearReplayInputState();
 			CombinationalJitCompiler.ForceInterpreter = EngineSetup.InterpreterForced;
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 		}
 
 		[TestCase("Computer", 6000)]
@@ -50,7 +50,7 @@ namespace DLS.Tests
 
 		static ulong[] Run(string project, int steps, bool interpret)
 		{
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 			SeedPowerOn();
 			CombinationalJitCompiler.ForceInterpreter = interpret;
 			string folder = Path.Combine(UnityEngine.Application.dataPath, "Resources", "BundledProjects", project);
@@ -58,7 +58,7 @@ namespace DLS.Tests
 			ChipDescription[] chips = Directory.GetFiles(Path.Combine(folder, "Chips"), "*.json").OrderBy(f => f)
 				.Select(f => Serializer.DeserializeChipDescription(File.ReadAllText(f))).ToArray();
 			TestCircuit c = new(chips.Single(ch => ch.Name == startChip), TestLibrary.Create(chips));
-			JangsEngine.StepsPerClockTransition = 1;
+			SandwiredEngine.StepsPerClockTransition = 1;
 
 			// Pins inside accelerated chips are only brought up to date when something looks.
 			List<SimPin> pins = new(c.Root.OutputPins);
@@ -81,7 +81,7 @@ namespace DLS.Tests
 				char key = keys[(i / 250) % keys.Length];
 				SimKeyboardHelper.SetReplayInputState(i % 250 < 20 ? new[] { key } : new char[0]);
 				c.Step();
-				JangsEngine.SynchronizePins();
+				SandwiredEngine.SynchronizePins();
 				ulong h = 1469598103934665603UL;
 				foreach (SimPin p in pins) h = (h ^ p.State) * 1099511628211UL;
 				foreach (uint[] m in memories) foreach (uint value in m) h = (h ^ value) * 1099511628211UL;

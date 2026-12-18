@@ -28,8 +28,8 @@ namespace DLS.Graphics
 			{
 				const float panelWidth = 26f;
 				Vector2 headerTopLeft = new(pos.x - panelWidth / 2f, pos.y + 3.2f);
-				JangsUI.DrawSectionHeader("PORT SETTINGS", headerTopLeft, panelWidth, true);
-				JangsUI.DrawLabel("TCP port number", pos, true, 0.72f, JangsUI.SecondaryText, Anchor.TextCentre);
+				SandwiredUI.DrawSectionHeader("PORT SETTINGS", headerTopLeft, panelWidth, true);
+				SandwiredUI.DrawLabel("TCP port number", pos, true, 0.72f, SandwiredUI.SecondaryText, Anchor.TextCentre);
 
 				InputFieldTheme inputFieldTheme = DrawSettings.ActiveUITheme.ChipNameInputField;
 				inputFieldTheme.fontSize = DrawSettings.ActiveUITheme.FontSizeRegular;
@@ -39,7 +39,7 @@ namespace DLS.Graphics
 				InputFieldState state = UI.InputField(ID_NumberInput, inputFieldTheme, inputPos, size, string.Empty, Anchor.CentreTop, 1, integerInputValidator, forceFocus: true);
 				bool valid = uint.TryParse(state.text, out number) && PortHub.IsValidPort(number);
 				string note = valid ? $"Programs connect to 127.0.0.1:{number}" : $"A number from {PortHub.MinPort} to {PortHub.MaxPort}";
-				JangsUI.DrawLabel(note, UI.PrevBounds.CentreBottom + Vector2.down * 1.1f, false, 0.56f, valid ? JangsUI.SecondaryText : JangsUI.Gold, Anchor.TextCentre);
+				SandwiredUI.DrawLabel(note, UI.PrevBounds.CentreBottom + Vector2.down * 1.1f, false, 0.56f, valid ? SandwiredUI.SecondaryText : SandwiredUI.Gold, Anchor.TextCentre);
 
 
 				MenuHelper.CancelConfirmResult result = MenuHelper.DrawCancelConfirmButtons(UI.GetCurrentBoundsScope().BottomLeft, UI.GetCurrentBoundsScope().Width, true, canConfirm: valid);

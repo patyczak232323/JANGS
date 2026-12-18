@@ -10,9 +10,9 @@ namespace DLS.SaveSystem
 	{
 		const bool UseBuildPathInEditor = false;
 
-		// JANGS keeps its data in its own folder inside Unity's persistentDataPath
+		// Sandwired keeps its data in its own folder inside Unity's persistentDataPath
 		// (on Android, the app's package folder itself).
-		const string DataFolderName = "JANGS";
+		const string DataFolderName = "Sandwired";
 
 		public const string ProjectFileName = "ProjectDescription.json";
 		static readonly string persistentRoot = Application.persistentDataPath;
@@ -35,15 +35,22 @@ namespace DLS.SaveSystem
 		static readonly string[] DataFiles = { "AppSettings.json", "AppSettings.json.bak" };
 
 		// Folders where earlier versions kept their data, the most likely first:
-		// - Rewired (this app's old name) saved into a "Rewired" folder next to ours;
+		// - JANGS (this app's name until 1.1.0) ran under the company and product name "JANGS"
+		//   and saved into a "JANGS" folder there (in the browser, next to ours);
+		// - Rewired (an even older name) saved into a "Rewired" folder next to ours;
 		// - on desktop, Rewired ran under the original Digital Logic Sim's company and product
 		//   name, first in a "Rewired" subfolder, before that in the original app's own folder;
 		// - in the browser, Unity keeps each page address in its own /idbfs/<hash> folder, and
 		//   the page moved when the project was renamed, so look at the site's other pages too.
 		public static List<string> LegacyDataFolders(string persistentRoot, RuntimePlatform platform)
 		{
-			List<string> folders = new() { Path.Combine(persistentRoot, "Rewired") };
+			List<string> folders = new() { Path.Combine(persistentRoot, "JANGS"), Path.Combine(persistentRoot, "Rewired") };
 			string parent = Path.GetDirectoryName(persistentRoot);
+			string unityRoot = parent == null ? null : Path.GetDirectoryName(parent);
+			if (platform != RuntimePlatform.WebGLPlayer && unityRoot != null)
+			{
+				folders.Insert(0, Path.Combine(unityRoot, "JANGS", "JANGS", "JANGS"));
+			}
 
 			if (platform == RuntimePlatform.WebGLPlayer)
 			{
@@ -51,14 +58,13 @@ namespace DLS.SaveSystem
 				{
 					folders.AddRange(Directory.GetDirectories(parent)
 						.Where(dir => !string.Equals(dir, persistentRoot, StringComparison.Ordinal))
-						.Select(dir => Path.Combine(dir, "Rewired"))
+						.SelectMany(dir => new[] { Path.Combine(dir, "JANGS"), Path.Combine(dir, "Rewired") })
 						.Where(HasSaveData)
 						.OrderByDescending(LastSaveTime));
 				}
 			}
 			else
 			{
-				string unityRoot = parent == null ? null : Path.GetDirectoryName(parent);
 				if (unityRoot != null)
 				{
 					string original = Path.Combine(unityRoot, "SebastianLague", "Digital-Logic-Sim");
@@ -81,7 +87,7 @@ namespace DLS.SaveSystem
 		}
 
 		// On the first launch after an update, copy (never move) the data of an earlier
-		// version into JANGS's folder, so players keep their projects and settings and
+		// version into Sandwired's folder, so players keep their projects and settings and
 		// the old folder stays as it was.
 		public static void MigrateLegacyDataIfNeeded()
 		{
@@ -99,7 +105,7 @@ namespace DLS.SaveSystem
 			}
 			catch (Exception e)
 			{
-				Debug.LogWarning("Could not copy existing save data into the JANGS data folder: " + e.Message);
+				Debug.LogWarning("Could not copy existing save data into the Sandwired data folder: " + e.Message);
 			}
 		}
 

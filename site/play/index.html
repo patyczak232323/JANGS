@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Play JANGS in your browser: digital logic simulator</title>
-<meta name="description" content="Run the JANGS digital logic simulator in your browser, no install needed. Build circuits from NAND gates, all the way up to a working CPU.">
-<link rel="canonical" href="https://patyczak232323.github.io/JANGS/play/">
+<title>Play Sandwired in your browser: digital logic simulator</title>
+<meta name="description" content="Run the Sandwired digital logic simulator in your browser, no install needed. Build circuits from NAND gates, all the way up to a working CPU.">
+<link rel="canonical" href="https://patyczak232323.github.io/Sandwired/play/">
 <link rel="icon" type="image/png" href="../images/logo.png">
 <meta name="theme-color" content="#231f20">
 <style>
@@ -31,9 +31,9 @@
 <div class="overlay" id="mobile-note" hidden>
 	<div class="box">
 		<img src="../images/logo.png" alt="" width="64" height="64">
-		<h1 data-t="mobileTitle">JANGS works best on a computer</h1>
+		<h1 data-t="mobileTitle">Sandwired works best on a computer</h1>
 		<p data-t="mobileText">The browser version needs a keyboard and mouse. On an Android phone or tablet, the app is easier to use.</p>
-		<a class="btn primary" href="https://github.com/patyczak232323/JANGS/releases/latest/download/JANGS-Android-arm64.apk" data-t="mobileApp">Get the Android app</a>
+		<a class="btn primary" href="https://github.com/patyczak232323/Sandwired/releases/latest/download/Sandwired-Android-arm64.apk" data-t="mobileApp">Get the Android app</a>
 		<button class="btn" id="load-anyway" type="button" data-t="mobileAnyway">Open here anyway</button>
 	</div>
 </div>
@@ -41,41 +41,41 @@
 <div class="overlay" id="loading" hidden>
 	<div class="box">
 		<img src="../images/logo.png" alt="" width="64" height="64">
-		<p data-t="loading">Loading JANGS (about 10 MB)…</p>
+		<p data-t="loading">Loading Sandwired (about 10 MB)…</p>
 		<div class="bar"><div id="progress"></div></div>
-		<p><a href="../" data-t="back">← Back to the JANGS page</a></p>
+		<p><a href="../" data-t="back">← Back to the Sandwired page</a></p>
 	</div>
 </div>
 
 <div class="overlay" id="error" hidden>
 	<div class="box">
 		<img src="../images/logo.png" alt="" width="64" height="64">
-		<h1 data-t="errorTitle">JANGS could not start</h1>
+		<h1 data-t="errorTitle">Sandwired could not start</h1>
 		<p data-t="errorText">Your browser may not support WebGL 2, or ran out of memory. Try an up-to-date Chrome, Edge or Firefox, or download the app.</p>
 		<p id="error-detail" style="font-size: 0.85rem; word-break: break-word;"></p>
-		<a class="btn primary" href="../#download" data-t="download">Download JANGS</a>
+		<a class="btn primary" href="../#download" data-t="download">Download Sandwired</a>
 	</div>
 </div>
 
 <script>
 	var texts = {
 		pl: {
-			mobileTitle: "JANGS najlepiej działa na komputerze",
+			mobileTitle: "Sandwired najlepiej działa na komputerze",
 			mobileText: "Wersja przeglądarkowa wymaga klawiatury i myszy. Na telefonie lub tablecie z Androidem wygodniejsza jest aplikacja.",
 			mobileApp: "Pobierz aplikację na Androida",
 			mobileAnyway: "Otwórz mimo to",
-			loading: "Wczytywanie JANGS (około 10 MB)…",
-			back: "← Wróć na stronę JANGS",
-			errorTitle: "Nie udało się uruchomić JANGS",
+			loading: "Wczytywanie Sandwired (około 10 MB)…",
+			back: "← Wróć na stronę Sandwired",
+			errorTitle: "Nie udało się uruchomić Sandwired",
 			errorText: "Twoja przeglądarka może nie obsługiwać WebGL 2 albo zabrakło jej pamięci. Spróbuj aktualnego Chrome'a, Edge'a lub Firefoksa albo pobierz aplikację.",
-			download: "Pobierz JANGS"
+			download: "Pobierz Sandwired"
 		}
 	};
 
 	// The same language choice as on the main page: the switch there wins, otherwise the browser's language.
 	var lang = "en";
 	try {
-		var chosen = localStorage.getItem("jangs-lang");
+		var chosen = localStorage.getItem("sandwired-lang");
 		var first = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
 		if (chosen === "pl" || (!chosen && first.indexOf("pl") === 0)) lang = "pl";
 	} catch (e) { }
@@ -107,8 +107,8 @@
 		codeUrl: buildUrl + "/__BUILD_NAME__.wasm.unityweb",
 		streamingAssetsUrl: "StreamingAssets",
 		// Must match the Unity player settings, which the build itself uses.
-		companyName: "JANGS",
-		productName: "JANGS",
+		companyName: "Sandwired",
+		productName: "Sandwired",
 		productVersion: "__VERSION__",
 		showBanner: function (message, type) {
 			if (type === "error") fail(message);

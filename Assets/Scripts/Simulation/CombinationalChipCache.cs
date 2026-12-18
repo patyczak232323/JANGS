@@ -235,7 +235,7 @@ namespace DLS.Simulation
 					backgroundWorker = new Thread(BackgroundCacheWorkerLoop)
 					{
 						IsBackground = true,
-						Name = "JANGS FULL LUT worker"
+						Name = "Sandwired FULL LUT worker"
 					};
 					backgroundWorker.Start();
 				}

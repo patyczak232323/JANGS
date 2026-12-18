@@ -48,7 +48,7 @@ namespace DLS.Graphics
 				float width = inputFieldSize.x;
 				Vector2 topLeft = new(UI.Centre.x - width / 2, height);
 
-				Bounds2D header = JangsUI.DrawSectionHeader("FIND CHIP", topLeft, width, true);
+				Bounds2D header = SandwiredUI.DrawSectionHeader("FIND CHIP", topLeft, width, true);
 				topLeft = header.BottomLeft + Vector2.down * 0.65f;
 
 				// Draw search bar

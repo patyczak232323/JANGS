@@ -52,7 +52,7 @@ Unity's `Library` folder stays in each runner's checkout between jobs (checkout 
 with `clean: false`, then `git clean -ffdx -e /Library` removes everything else), so
 Unity only re-imports what changed. If a Library ever gets corrupted, delete it and the
 next job rebuilds it:
-`sudo rm -rf /mnt/raid/github-runners-work/runner-*/JANGS/JANGS/Library`.
+`sudo rm -rf /mnt/raid/github-runners-work/runner-*/Sandwired/Sandwired/Library`.
 
 If a job was killed before that last step, the next job on that runner fails in
 "Prepare workflow directory" with "Access to the path ... is denied". Fix it once with

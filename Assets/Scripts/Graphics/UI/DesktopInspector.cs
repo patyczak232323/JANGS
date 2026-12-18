@@ -41,7 +41,7 @@ namespace DLS.Graphics
 			Rect panel = PanelRect;
 			UI.DrawPanel(new Vector2(panel.xMin, panel.yMax), panel.size, MobileTheme.PanelCol, Anchor.TopLeft);
 			UI.DrawLine(new Vector2(panel.xMin, panel.yMin), new Vector2(panel.xMin, panel.yMax), 0.06f, MobileTheme.LineCol);
-			DesktopTheme.Text("DETAILS", new Vector2(panel.xMin + 0.9f, panel.yMax - HeaderHeight / 2), 0.46f, JangsUI.SecondaryText, Anchor.TextCentreLeft, true);
+			DesktopTheme.Text("DETAILS", new Vector2(panel.xMin + 0.9f, panel.yMax - HeaderHeight / 2), 0.46f, SandwiredUI.SecondaryText, Anchor.TextCentreLeft, true);
 
 			bool inOtherMenu = UIDrawer.ActiveMenu is not (UIDrawer.MenuType.None or UIDrawer.MenuType.BottomBarMenuPopup);
 			ChipInteractionController controller = project.controller;
@@ -66,12 +66,12 @@ namespace DLS.Graphics
 		{
 			DevChipInstance chip = project.ViewedChip;
 			bool canEdit = project.CanEditViewedChip;
-			bool unsaved = canEdit && JangsUI.ActiveChipHasUnsavedChanges(project);
+			bool unsaved = canEdit && SandwiredUI.ActiveChipHasUnsavedChanges(project);
 			string name = string.IsNullOrWhiteSpace(project.ActiveDevChipName) ? "NEW CHIP" : project.ActiveDevChipName;
 
 			float y = Title(name, left, top, width, null);
-			y = Line(canEdit ? "the chip being edited" : "looking inside, view only", left, y, width, JangsUI.DimText);
-			if (unsaved) y = Line("NOT SAVED", left, y, width, JangsUI.UnsavedText, true);
+			y = Line(canEdit ? "the chip being edited" : "looking inside, view only", left, y, width, SandwiredUI.DimText);
+			if (unsaved) y = Line("NOT SAVED", left, y, width, SandwiredUI.UnsavedText, true);
 
 			y -= 0.5f;
 			int inputs = chip.GetInputPins().Length;
@@ -107,22 +107,22 @@ namespace DLS.Graphics
 			{
 				string name = subchip.IsBus ? "BUS" : subchip.Description.Name;
 				y = Title(name, left, y, width, subchip.Description.Colour);
-				y = Line(MobilePalette.Describe(project, subchip.Description.Name), left, y, width, JangsUI.DimText);
-				if (!string.IsNullOrWhiteSpace(subchip.Label)) y = Line("Label: " + subchip.Label, left, y, width, JangsUI.SecondaryText);
-				if (subchip.ChipType == ChipType.Key && !string.IsNullOrEmpty(subchip.activationKeyString)) y = Line("Key: " + subchip.activationKeyString, left, y, width, JangsUI.SecondaryText);
+				y = Line(MobilePalette.Describe(project, subchip.Description.Name), left, y, width, SandwiredUI.DimText);
+				if (!string.IsNullOrWhiteSpace(subchip.Label)) y = Line("Label: " + subchip.Label, left, y, width, SandwiredUI.SecondaryText);
+				if (subchip.ChipType == ChipType.Key && !string.IsNullOrEmpty(subchip.activationKeyString)) y = Line("Key: " + subchip.activationKeyString, left, y, width, SandwiredUI.SecondaryText);
 
 				if (!string.IsNullOrEmpty(subchip.RomFile))
 				{
 					project.programFiles.Read(subchip.RomFile, out string error);
-					y = Line("File: " + subchip.RomFile, left, y, width, JangsUI.SecondaryText);
-					if (error != null) y = Line(error, left, y, width, JangsUI.Gold);
+					y = Line("File: " + subchip.RomFile, left, y, width, SandwiredUI.SecondaryText);
+					if (error != null) y = Line(error, left, y, width, SandwiredUI.Gold);
 				}
 
 				if (subchip.ChipType == ChipType.Port)
 				{
 					int port = (int)subchip.InternalData[0];
-					y = Line($"TCP 127.0.0.1:{port}", left, y, width, JangsUI.SecondaryText);
-					y = Line(PortHub.Describe(port), left, y, width, JangsUI.SecondaryText);
+					y = Line($"TCP 127.0.0.1:{port}", left, y, width, SandwiredUI.SecondaryText);
+					y = Line(PortHub.Describe(port), left, y, width, SandwiredUI.SecondaryText);
 				}
 
 				y = PinList("INPUTS", subchip.InputPins, left, y - 0.4f, width);
@@ -133,8 +133,8 @@ namespace DLS.Graphics
 				string name = string.IsNullOrWhiteSpace(devPin.Name) ? "PIN" : devPin.Name;
 				y = Title(name, left, y, width, null);
 				string kind = (devPin.IsInputPin ? "input of this chip" : "output of this chip") + ", " + BitText(devPin.BitCount);
-				y = Line(kind, left, y, width, JangsUI.DimText);
-				if (devPin.IsInputPin) y = Line("Click its switch to change the value.", left, y, width, JangsUI.DimText);
+				y = Line(kind, left, y, width, SandwiredUI.DimText);
+				if (devPin.IsInputPin) y = Line("Click its switch to change the value.", left, y, width, SandwiredUI.DimText);
 			}
 			else
 			{
@@ -189,8 +189,8 @@ namespace DLS.Graphics
 			int chips = selection.OfType<SubChipInstance>().Count();
 			int pins = selection.OfType<DevPinInstance>().Count();
 			float y = Title(selection.Count + " SELECTED", left, top, width, null);
-			if (chips > 0) y = Line(chips == 1 ? "1 part" : chips + " parts", left, y, width, JangsUI.SecondaryText);
-			if (pins > 0) y = Line(pins == 1 ? "1 pin" : pins + " pins", left, y, width, JangsUI.SecondaryText);
+			if (chips > 0) y = Line(chips == 1 ? "1 part" : chips + " parts", left, y, width, SandwiredUI.SecondaryText);
+			if (pins > 0) y = Line(pins == 1 ? "1 pin" : pins + " pins", left, y, width, SandwiredUI.SecondaryText);
 
 			bool canEdit = project.CanEditViewedChip;
 			ChipInteractionController controller = project.controller;
@@ -245,7 +245,7 @@ namespace DLS.Graphics
 		{
 			const float scale = 0.46f;
 			float centreY = top - LineHeight / 2;
-			DesktopTheme.Text(label, new Vector2(left, centreY), scale, JangsUI.DimText);
+			DesktopTheme.Text(label, new Vector2(left, centreY), scale, SandwiredUI.DimText);
 			DesktopTheme.Text(value, new Vector2(left + width, centreY), scale, Color.white, Anchor.TextCentreRight);
 			return top - LineHeight;
 		}
@@ -255,7 +255,7 @@ namespace DLS.Graphics
 			const float scale = 0.42f;
 			foreach (string line in DesktopTheme.Wrap(text, width, scale))
 			{
-				DesktopTheme.Text(line, new Vector2(left, top - LineHeight / 2), scale, JangsUI.DimText);
+				DesktopTheme.Text(line, new Vector2(left, top - LineHeight / 2), scale, SandwiredUI.DimText);
 				top -= LineHeight * 0.95f;
 			}
 		}
@@ -264,8 +264,8 @@ namespace DLS.Graphics
 		{
 			if (pins == null || pins.Length == 0) return top;
 
-			DesktopTheme.Text(heading, new Vector2(left, top - LineHeight / 2), 0.4f, JangsUI.SecondaryText, Anchor.TextCentreLeft, true);
-			DesktopTheme.Text(pins.Length.ToString(), new Vector2(left + width, top - LineHeight / 2), 0.4f, JangsUI.DimText, Anchor.TextCentreRight);
+			DesktopTheme.Text(heading, new Vector2(left, top - LineHeight / 2), 0.4f, SandwiredUI.SecondaryText, Anchor.TextCentreLeft, true);
+			DesktopTheme.Text(pins.Length.ToString(), new Vector2(left + width, top - LineHeight / 2), 0.4f, SandwiredUI.DimText, Anchor.TextCentreRight);
 			top -= LineHeight;
 
 			int listed = Mathf.Min(pins.Length, MaxPinsListed);
@@ -276,20 +276,20 @@ namespace DLS.Graphics
 				float centreY = top - LineHeight / 2;
 				UI.DrawPanel(new Vector2(left + 0.15f, centreY), new Vector2(0.4f, 0.4f), pin.GetColHigh(), Anchor.CentreLeft);
 				DesktopTheme.Text(DesktopTheme.Fit(name, width - 5.5f, 0.42f), new Vector2(left + 0.9f, centreY), 0.42f, Color.white);
-				DesktopTheme.Text(BitText(pin.bitCount), new Vector2(left + width, centreY), 0.4f, JangsUI.DimText, Anchor.TextCentreRight);
+				DesktopTheme.Text(BitText(pin.bitCount), new Vector2(left + width, centreY), 0.4f, SandwiredUI.DimText, Anchor.TextCentreRight);
 				top -= LineHeight;
 
 				if (!string.IsNullOrWhiteSpace(pin.HelpText))
 				{
 					string help = Language.Translate(pin.HelpText);
-					DesktopTheme.Text(DesktopTheme.Fit(help, width - 1.4f, 0.32f), new Vector2(left + 0.9f, top - 0.32f), 0.32f, JangsUI.DimText);
+					DesktopTheme.Text(DesktopTheme.Fit(help, width - 1.4f, 0.32f), new Vector2(left + 0.9f, top - 0.32f), 0.32f, SandwiredUI.DimText);
 					top -= LineHeight * 0.85f;
 				}
 			}
 
 			if (pins.Length > listed)
 			{
-				DesktopTheme.Text($"+{pins.Length - listed} more", new Vector2(left + 0.9f, top - LineHeight / 2), 0.4f, JangsUI.DimText);
+				DesktopTheme.Text($"+{pins.Length - listed} more", new Vector2(left + 0.9f, top - LineHeight / 2), 0.4f, SandwiredUI.DimText);
 				top -= LineHeight;
 			}
 

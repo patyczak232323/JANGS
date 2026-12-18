@@ -79,8 +79,8 @@ jobs:
             echo "Latest release: $tag"
             rm _site/play/soon.html
 
-            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern JANGS-WebGL.zip --dir webgl
-            unzip -q webgl/JANGS-WebGL.zip -d webgl/unpacked
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern Sandwired-WebGL.zip --dir webgl
+            unzip -q webgl/Sandwired-WebGL.zip -d webgl/unpacked
 
             # The zip holds <name>/Build/<name>.*; play/index.html loads them as __BUILD_NAME__.*.
             loader="$(find webgl/unpacked -type f -name '*.loader.js' -print -quit)"

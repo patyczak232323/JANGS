@@ -21,7 +21,7 @@
 set -euo pipefail
 
 RUNNER_COUNT="${RUNNER_COUNT:-6}"
-REPO_URL="${REPO_URL:-https://github.com/patyczak232323/JANGS}"
+REPO_URL="${REPO_URL:-https://github.com/patyczak232323/Sandwired}"
 RUNNER_LABELS="${RUNNER_LABELS:-trusted}"
 RUNNER_SUDO="${RUNNER_SUDO:-0}"
 RUNNER_DOCKER="${RUNNER_DOCKER:-0}"

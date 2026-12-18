@@ -111,11 +111,11 @@ namespace DLS.Description
 		public bool LargeText;
 		public ShortcutBinding[] KeyBindings;
 
-		// Example projects that came with JANGS and were already copied into the projects
+		// Example projects that came with Sandwired and were already copied into the projects
 		// folder, so a deleted example does not come back.
 		public string[] InstalledBundledProjects;
 
-		// JANGS asks GitHub for a newer release when it starts, unless this is set.
+		// Sandwired asks GitHub for a newer release when it starts, unless this is set.
 		public bool DisableUpdateCheck;
 
 		// The clock speed every project runs at unless it has its own (SimulationSpeed).

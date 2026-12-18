@@ -2,13 +2,13 @@
 
 *In English: [port.md](port.md)*
 
-Układ PORT łączy obwód z programami działającymi na tym samym komputerze. Dopóki otwarty jest obwód z układem PORT, JANGS nasłuchuje połączeń TCP na `127.0.0.1` pod numerem portu ustawionym w układzie. Każdy program, który potrafi otworzyć połączenie TCP (Python, terminal, Twój emulator albo asembler), może się połączyć i wymieniać z obwodem zwykłe bajty. Nie ma żadnego protokołu: jeden bajt wysłany przez obwód to jeden bajt odebrany przez program, i odwrotnie.
+Układ PORT łączy obwód z programami działającymi na tym samym komputerze. Dopóki otwarty jest obwód z układem PORT, Sandwired nasłuchuje połączeń TCP na `127.0.0.1` pod numerem portu ustawionym w układzie. Każdy program, który potrafi otworzyć połączenie TCP (Python, terminal, Twój emulator albo asembler), może się połączyć i wymieniać z obwodem zwykłe bajty. Nie ma żadnego protokołu: jeden bajt wysłany przez obwód to jeden bajt odebrany przez program, i odwrotnie.
 
 PORT jest w kolekcji BASIC. Działa w wersjach na Windowsa, Linuksa i Androida. W wersji w przeglądarce nic nie robi, bo strona internetowa nie może nasłuchiwać połączeń.
 
 ## Numer portu
 
-Kliknij układ prawym przyciskiem i wybierz **Edytuj**. Na start numer to 5050, a można ustawić dowolny od 1024 do 65535 (niższe należą do systemu). Gdy układ jest zaznaczony, panel szczegółów po prawej pokazuje stan portu: czeka na program, ile programów jest połączonych, albo że numer zajmuje już inny program. W tym ostatnim przypadku JANGS próbuje co sekundę i otwiera port, gdy tylko numer się zwolni.
+Kliknij układ prawym przyciskiem i wybierz **Edytuj**. Na start numer to 5050, a można ustawić dowolny od 1024 do 65535 (niższe należą do systemu). Gdy układ jest zaznaczony, panel szczegółów po prawej pokazuje stan portu: czeka na program, ile programów jest połączonych, albo że numer zajmuje już inny program. W tym ostatnim przypadku Sandwired próbuje co sekundę i otwiera port, gdy tylko numer się zwolni.
 
 Połączyć się mogą tylko programy z tego samego komputera: port jest otwierany na `127.0.0.1`, nigdy w sieci.
 
@@ -59,9 +59,9 @@ Prosty test echa: połącz DATA z SEND, READY z WRITE i z READ, a układ CLOCK z
 
 ## Pomysły
 
-- Terminal dla komputera zbudowanego w JANGS: bajty z klawiatury na wejście, znaki na wyjście.
+- Terminal dla komputera zbudowanego w Sandwired: bajty z klawiatury na wejście, znaki na wyjście.
 - Debuger albo podgląd pamięci napisany w Pythonie, który rozmawia z Twoim procesorem.
-- Połączenie dwóch okien JANGS (albo dwóch obwodów) przez mały program pośredniczący.
+- Połączenie dwóch okien Sandwired (albo dwóch obwodów) przez mały program pośredniczący.
 - Podawanie danych testowych do obwodu i sprawdzanie jego odpowiedzi skryptem.
 
 ## Dla programistów

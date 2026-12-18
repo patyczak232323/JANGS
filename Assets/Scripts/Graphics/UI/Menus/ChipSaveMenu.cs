@@ -92,7 +92,7 @@ namespace DLS.Graphics
 				(Vector2 inputFieldSize, float inputFieldTextPad) = GetTextInputSize();
 				Vector2 inputCentre = new(50, 32);
 				Vector2 headerTopLeft = new(inputCentre.x - inputFieldSize.x / 2f, inputCentre.y + inputFieldSize.y / 2f + 3f);
-				JangsUI.DrawSectionHeader("SAVE CHIP", headerTopLeft, inputFieldSize.x, true);
+				SandwiredUI.DrawSectionHeader("SAVE CHIP", headerTopLeft, inputFieldSize.x, true);
 				inputFieldState = UI.InputField(ID_ChipNameField, inputTheme, inputCentre, inputFieldSize, "Name", Anchor.Centre, inputFieldTextPad, chipNameValidator, true);
 
 				Vector2 scopeLabelPos = UI.PrevBounds.BottomLeft + Vector2.down * 1.35f;
@@ -195,7 +195,7 @@ namespace DLS.Graphics
 			if (!keyboard)
 			{
 				UI.DrawText("AVAILABLE IN", theme.FontBold, theme.FontSizeRegular * 0.68f,
-					topLeft + new Vector2(0.2f, -0.9f), Anchor.TextCentreLeft, JangsUI.SecondaryText);
+					topLeft + new Vector2(0.2f, -0.9f), Anchor.TextCentreLeft, SandwiredUI.SecondaryText);
 				topLeft.y -= 1.9f;
 			}
 
@@ -258,7 +258,7 @@ namespace DLS.Graphics
 					? "One shared copy will be available in every project."
 					: "This copy is stored only in the current project.";
 				UI.DrawText(hint, theme.FontRegular, theme.FontSizeRegular * 0.76f,
-					topLeft + new Vector2(0.2f, -1.1f), Anchor.TextCentreLeft, JangsUI.SecondaryText);
+					topLeft + new Vector2(0.2f, -1.1f), Anchor.TextCentreLeft, SandwiredUI.SecondaryText);
 				if (!string.IsNullOrEmpty(saveErrorMessage))
 				{
 					UI.DrawText(UI.LineBreakByCharCount(saveErrorMessage, 70), theme.FontRegular,

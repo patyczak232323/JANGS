@@ -15,7 +15,7 @@ namespace DLS.Tests
 	public class OscillationTests
 	{
 		[TearDown]
-		public void TearDown() => JangsEngine.Reset();
+		public void TearDown() => SandwiredEngine.Reset();
 
 		[TestCase("Basics", "D FLIP-FLOP", EnginePath.Reference)]
 		[TestCase("Basics", "D FLIP-FLOP", EnginePath.FeedbackJit)]

@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace DLS.Graphics
 {
-	public static class JangsUI
+	public static class SandwiredUI
 	{
 		public const float SectionHeaderHeight = 2.15f;
 		public const float InnerPad = 0.8f;

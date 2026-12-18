@@ -11,7 +11,7 @@ namespace DLS.Tests
 {
 	// Runs circuits on the GPU and compares every pin with the gate-by-gate simulation on the
 	// processor, step by step. Needs Vulkan: without a GPU the tests are skipped, unless
-	// JANGS_GPU_ANY_DEVICE=1 allows a Vulkan driver for the processor (CI uses Mesa's lavapipe).
+	// SANDWIRED_GPU_ANY_DEVICE=1 allows a Vulkan driver for the processor (CI uses Mesa's lavapipe).
 	[TestFixture, NonParallelizable]
 	public class GpuSimulatorTests
 	{
@@ -21,9 +21,9 @@ namespace DLS.Tests
 		[SetUp]
 		public void SetUp()
 		{
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 			device = GpuSimulator.Devices.FirstOrDefault();
-			if (device == null && Environment.GetEnvironmentVariable("JANGS_GPU_REQUIRED") == "1") Assert.Fail(GpuSimulator.NoDeviceReason);
+			if (device == null && Environment.GetEnvironmentVariable("SANDWIRED_GPU_REQUIRED") == "1") Assert.Fail(GpuSimulator.NoDeviceReason);
 			if (device == null) Assert.Ignore(GpuSimulator.NoDeviceReason);
 		}
 
@@ -33,13 +33,13 @@ namespace DLS.Tests
 			GpuSimulator.SelectedDevice = string.Empty;
 			GpuSweepEngine.FixedGroups = 0;
 			GpuSimulator.Mode = GpuMode.EveryGate;
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 		}
 
 		static (SimChip root, SimPin[] pins) Build(ChipDescription chip, ChipLibrary library)
 		{
-			JangsEngine.Reset();
-			SimChip root = JangsEngine.BuildChip(chip, library);
+			SandwiredEngine.Reset();
+			SimChip root = SandwiredEngine.BuildChip(chip, library);
 			executors.Clear();
 			void Remember(SimChip c)
 			{
@@ -73,17 +73,17 @@ namespace DLS.Tests
 		{
 			(SimChip root, SimPin[] pins) = Build(chip, library);
 			DevPinInstance[] inputs = chip.InputPins.Select(p => new DevPinInstance(p, true)).ToArray();
-			JangsEngine.StepsPerClockTransition = clockSteps;
+			SandwiredEngine.StepsPerClockTransition = clockSteps;
 
 			void Step(int i)
 			{
 				set?.Invoke(i, inputs);
-				JangsEngine.RunStep(root, inputs, null);
+				SandwiredEngine.RunStep(root, inputs, null);
 			}
 
 			for (int i = -warmUp; i < 0; i++) Step(i);
 			SimulationStateSnapshot start = SimulationStateSnapshot.Capture(root);
-			int startFrame = JangsEngine.SimulationFrame;
+			int startFrame = SandwiredEngine.SimulationFrame;
 
 			uint[][] expected = new uint[steps][];
 			for (int i = 0; i < steps; i++)
@@ -93,9 +93,9 @@ namespace DLS.Tests
 			}
 			uint[] expectedMemory = Memory(root);
 
-			JangsEngine.PrepareForSnapshotRestore(root);
+			SandwiredEngine.PrepareForSnapshotRestore(root);
 			Assert.IsTrue(start.Restore(root, out string failure), failure);
-			JangsEngine.RestoreSimulationFrame(startFrame);
+			SandwiredEngine.RestoreSimulationFrame(startFrame);
 			// The GPU joins NANDs only inside chips that have one of these.
 			foreach ((SimChip c, CompiledChipExecutor executor) in executors) c.CompiledExecutor = executor;
 			GpuSimulator.SelectedDevice = device;
@@ -104,8 +104,8 @@ namespace DLS.Tests
 			{
 				Step(i);
 				AssertGpuIsRunning(root);
-				Assert.IsTrue(JangsEngine.Diagnostics.SettleConverged, $"step {i} did not settle");
-				JangsEngine.SynchronizePins();
+				Assert.IsTrue(SandwiredEngine.Diagnostics.SettleConverged, $"step {i} did not settle");
+				SandwiredEngine.SynchronizePins();
 				uint[] actual = State(pins);
 				if (actual.AsSpan().SequenceEqual(expected[i])) continue;
 
@@ -266,11 +266,11 @@ namespace DLS.Tests
 		void EveryRunIsTheSame(SimChip root, SimPin[] pins, ChipDescription chip, int warmUp, int steps, params int[] workGroups)
 		{
 			DevPinInstance[] inputs = chip.InputPins.Select(p => new DevPinInstance(p, true)).ToArray();
-			JangsEngine.StepsPerClockTransition = 1;
+			SandwiredEngine.StepsPerClockTransition = 1;
 			void Step(int i)
 			{
 				for (int k = 0; k < inputs.Length; k++) inputs[k].Pin.PlayerInputState = (uint)(i >> k) & 1;
-				JangsEngine.RunStep(root, inputs, null);
+				SandwiredEngine.RunStep(root, inputs, null);
 			}
 
 			for (int i = 0; i < warmUp; i++) Step(i);
@@ -284,15 +284,15 @@ namespace DLS.Tests
 			}
 
 			Remember(root);
-			int startFrame = JangsEngine.SimulationFrame;
+			int startFrame = SandwiredEngine.SimulationFrame;
 			uint[][] first = null;
 			foreach (int groups in workGroups)
 			{
 				GpuSimulator.SelectedDevice = string.Empty;
-				JangsEngine.PrepareForSnapshotRestore(root);
+				SandwiredEngine.PrepareForSnapshotRestore(root);
 				for (int k = 0; k < pins.Length; k++) pins[k].State = start[k];
 				foreach ((uint[] memory, uint[] copy) in memories) copy.CopyTo(memory, 0);
-				JangsEngine.RestoreSimulationFrame(startFrame);
+				SandwiredEngine.RestoreSimulationFrame(startFrame);
 				GpuSimulator.SelectedDevice = device;
 				GpuSweepEngine.FixedGroups = groups; // 0 = several
 				uint[][] states = new uint[steps][];
@@ -300,7 +300,7 @@ namespace DLS.Tests
 				{
 					Step(i);
 					AssertGpuIsRunning(root);
-					JangsEngine.SynchronizePins();
+					SandwiredEngine.SynchronizePins();
 					states[i] = State(pins);
 					if (first == null) continue;
 					int wrong = Enumerable.Range(0, pins.Length).Count(k => states[i][k] != first[i][k]);
@@ -336,11 +336,11 @@ namespace DLS.Tests
 			AssertGpuIsRunning(t.Root);
 			t.Set("R", 1);
 			t.Step(2);
-			JangsEngine.SynchronizePins();
+			SandwiredEngine.SynchronizePins();
 			Assert.AreEqual(0, t.Get("Q"));
 			t.Set("A", 1);
 			t.Step(2);
-			JangsEngine.SynchronizePins();
+			SandwiredEngine.SynchronizePins();
 			Assert.AreEqual(1, t.Get("Q"));
 		}
 
@@ -351,22 +351,22 @@ namespace DLS.Tests
 			(ChipDescription chip, ChipLibrary library) = LoadExample(project);
 			(SimChip root, SimPin[] pins) = Build(chip, library);
 			DevPinInstance[] inputs = chip.InputPins.Select(p => new DevPinInstance(p, true)).ToArray();
-			JangsEngine.StepsPerClockTransition = clockSteps;
-			for (int i = 0; i < 50; i++) JangsEngine.RunStep(root, inputs, null);
+			SandwiredEngine.StepsPerClockTransition = clockSteps;
+			for (int i = 0; i < 50; i++) SandwiredEngine.RunStep(root, inputs, null);
 			SimulationStateSnapshot start = SimulationStateSnapshot.Capture(root);
-			int startFrame = JangsEngine.SimulationFrame;
-			for (int i = 0; i < 201; i++) JangsEngine.RunStep(root, inputs, null);
+			int startFrame = SandwiredEngine.SimulationFrame;
+			for (int i = 0; i < 201; i++) SandwiredEngine.RunStep(root, inputs, null);
 			uint[] expected = State(pins);
 			uint[] expectedMemory = Memory(root);
 
-			JangsEngine.PrepareForSnapshotRestore(root);
+			SandwiredEngine.PrepareForSnapshotRestore(root);
 			Assert.IsTrue(start.Restore(root, out _));
-			JangsEngine.RestoreSimulationFrame(startFrame);
+			SandwiredEngine.RestoreSimulationFrame(startFrame);
 			GpuSimulator.SelectedDevice = device;
-			Assert.AreEqual(1, JangsEngine.RunSteps(root, inputs, null, 50), "the first step takes the circuit over");
-			for (int done = 1; done < 201; done += 50) Assert.AreEqual(50, JangsEngine.RunSteps(root, inputs, null, 50));
-			JangsEngine.SynchronizePins();
-			Assert.AreEqual(startFrame + 201, JangsEngine.SimulationFrame);
+			Assert.AreEqual(1, SandwiredEngine.RunSteps(root, inputs, null, 50), "the first step takes the circuit over");
+			for (int done = 1; done < 201; done += 50) Assert.AreEqual(50, SandwiredEngine.RunSteps(root, inputs, null, 50));
+			SandwiredEngine.SynchronizePins();
+			Assert.AreEqual(startFrame + 201, SandwiredEngine.SimulationFrame);
 			CollectionAssert.AreEqual(expected, State(pins));
 			CollectionAssert.AreEqual(expectedMemory, Memory(root));
 		}
@@ -378,28 +378,28 @@ namespace DLS.Tests
 			(ChipDescription chip, ChipLibrary library) = LoadExample("Computer");
 			(SimChip root, SimPin[] pins) = Build(chip, library);
 			DevPinInstance[] inputs = chip.InputPins.Select(p => new DevPinInstance(p, true)).ToArray();
-			JangsEngine.StepsPerClockTransition = 1;
-			for (int i = 0; i < 200; i++) JangsEngine.RunStep(root, inputs, null);
+			SandwiredEngine.StepsPerClockTransition = 1;
+			for (int i = 0; i < 200; i++) SandwiredEngine.RunStep(root, inputs, null);
 
 			SimulationStateSnapshot start = SimulationStateSnapshot.Capture(root);
-			int startFrame = JangsEngine.SimulationFrame;
+			int startFrame = SandwiredEngine.SimulationFrame;
 			uint[] Run(bool switching)
 			{
 				for (int i = 0; i < 200; i++)
 				{
 					if (switching && i % 20 == 0) GpuSimulator.SelectedDevice = i % 40 == 0 ? device : string.Empty;
-					JangsEngine.RunStep(root, inputs, null);
+					SandwiredEngine.RunStep(root, inputs, null);
 					if (switching) Assert.AreEqual(i % 40 < 20, GpuSimulator.IsRunning(root), $"step {i}");
 				}
 
-				JangsEngine.SynchronizePins();
+				SandwiredEngine.SynchronizePins();
 				return State(pins);
 			}
 
 			uint[] expected = Run(false);
-			JangsEngine.PrepareForSnapshotRestore(root);
+			SandwiredEngine.PrepareForSnapshotRestore(root);
 			Assert.IsTrue(start.Restore(root, out _));
-			JangsEngine.RestoreSimulationFrame(startFrame);
+			SandwiredEngine.RestoreSimulationFrame(startFrame);
 			CollectionAssert.AreEqual(expected, Run(true));
 		}
 
@@ -419,7 +419,7 @@ namespace DLS.Tests
 			AssertGpuIsRunning(c.Root);
 			c.Root.SubChips[0].UpdateInternalState(Enumerable.Repeat(0x7Bu, 256).ToArray());
 			c.Step();
-			JangsEngine.SynchronizePins();
+			SandwiredEngine.SynchronizePins();
 			Assert.AreEqual(0x7B, c.Get("D"));
 		}
 
@@ -440,14 +440,14 @@ namespace DLS.Tests
 			c.Set("A", 1);
 			c.Step(3);
 			AssertGpuIsRunning(c.Root);
-			JangsEngine.SynchronizePins();
+			SandwiredEngine.SynchronizePins();
 			Assert.AreEqual(1, c.Get("Y"), "the second input is not connected");
 
-			JangsEngine.AddConnection(c.Root, input, In(library, ChipType.Nand, nand, 1));
-			JangsEngine.ApplyPendingModifications();
+			SandwiredEngine.AddConnection(c.Root, input, In(library, ChipType.Nand, nand, 1));
+			SandwiredEngine.ApplyPendingModifications();
 			c.Step();
 			AssertGpuIsRunning(c.Root);
-			JangsEngine.SynchronizePins();
+			SandwiredEngine.SynchronizePins();
 			Assert.AreEqual(0, c.Get("Y"));
 		}
 
@@ -470,11 +470,11 @@ namespace DLS.Tests
 			AssertGpuIsRunning(c.Root);
 			c.Set("RUN", 1);
 			c.Step();
-			Assert.IsFalse(JangsEngine.Diagnostics.SettleConverged);
+			Assert.IsFalse(SandwiredEngine.Diagnostics.SettleConverged);
 			c.Set("RUN", 0);
 			c.Step(2);
-			Assert.IsTrue(JangsEngine.Diagnostics.SettleConverged);
-			JangsEngine.SynchronizePins();
+			Assert.IsTrue(SandwiredEngine.Diagnostics.SettleConverged);
+			SandwiredEngine.SynchronizePins();
 			Assert.AreEqual(1, c.Get("Y"));
 		}
 
@@ -486,11 +486,11 @@ namespace DLS.Tests
 			(ChipDescription chip, ChipLibrary library) = LoadExample(project);
 			(SimChip root, SimPin[] pins) = Build(chip, library);
 			DevPinInstance[] inputs = chip.InputPins.Select(p => new DevPinInstance(p, true)).ToArray();
-			JangsEngine.StepsPerClockTransition = 1;
-			for (int i = 0; i < 50; i++) JangsEngine.RunStep(root, inputs, null);
+			SandwiredEngine.StepsPerClockTransition = 1;
+			for (int i = 0; i < 50; i++) SandwiredEngine.RunStep(root, inputs, null);
 			uint[] start = State(pins);
 			SimulationStateSnapshot snapshot = SimulationStateSnapshot.Capture(root);
-			int startFrame = JangsEngine.SimulationFrame;
+			int startFrame = SandwiredEngine.SimulationFrame;
 
 			GpuSimulator.Mode = GpuMode.Auto;
 			GpuSimulator.SelectedDevice = device;
@@ -499,25 +499,25 @@ namespace DLS.Tests
 			bool usedGpu = false;
 			while (!EngineChooser.Decided && timer.Elapsed.TotalSeconds < 60)
 			{
-				steps += JangsEngine.RunSteps(root, inputs, null, 20);
+				steps += SandwiredEngine.RunSteps(root, inputs, null, 20);
 				usedGpu |= GpuSimulator.IsRunning(root);
 			}
 
 			Assert.IsTrue(EngineChooser.Decided);
 			Assert.IsTrue(usedGpu, "the graphics card should have been tried; " + GpuSimulator.Status);
-			for (int i = 0; i < 100; i++) steps += JangsEngine.RunSteps(root, inputs, null, 20);
-			JangsEngine.SynchronizePins();
+			for (int i = 0; i < 100; i++) steps += SandwiredEngine.RunSteps(root, inputs, null, 20);
+			SandwiredEngine.SynchronizePins();
 			uint[] actual = State(pins);
 
 			GpuSimulator.SelectedDevice = string.Empty;
-			JangsEngine.PrepareForSnapshotRestore(root);
+			SandwiredEngine.PrepareForSnapshotRestore(root);
 			Assert.IsTrue(snapshot.Restore(root, out string failure), failure);
 			CollectionAssert.AreEqual(start, State(pins));
-			JangsEngine.RestoreSimulationFrame(startFrame);
+			SandwiredEngine.RestoreSimulationFrame(startFrame);
 			GpuSimulator.Mode = GpuMode.EveryGate; // not the processor: without its short cuts it would take long
 			GpuSimulator.SelectedDevice = device;
-			for (int i = 0; i < steps;) i += JangsEngine.RunSteps(root, inputs, null, Math.Min(20, steps - i));
-			JangsEngine.SynchronizePins();
+			for (int i = 0; i < steps;) i += SandwiredEngine.RunSteps(root, inputs, null, Math.Min(20, steps - i));
+			SandwiredEngine.SynchronizePins();
 			CollectionAssert.AreEqual(State(pins), actual);
 		}
 
@@ -540,11 +540,11 @@ namespace DLS.Tests
 		public void GpuSpeed(string project)
 		{
 			(ChipDescription chip, ChipLibrary library) = LoadExample(project);
-			JangsEngine.Reset();
-			SimChip root = JangsEngine.BuildChip(chip, library);
+			SandwiredEngine.Reset();
+			SimChip root = SandwiredEngine.BuildChip(chip, library);
 			DevPinInstance[] inputs = chip.InputPins.Select(p => new DevPinInstance(p, true)).ToArray();
 			int clock = Array.FindIndex(chip.InputPins, p => p.Name == "CLK");
-			JangsEngine.StepsPerClockTransition = 1;
+			SandwiredEngine.StepsPerClockTransition = 1;
 
 			int batch = int.Parse(Environment.GetEnvironmentVariable("BATCH") ?? "20");
 			GpuSweepEngine.FixedGroups = int.Parse(Environment.GetEnvironmentVariable("GROUPS_") ?? "0");
@@ -557,14 +557,14 @@ namespace DLS.Tests
 					for (int i = 0; i < steps;)
 					{
 						if (clock >= 0) inputs[clock].Pin.PlayerInputState = (uint)(i & 1);
-						i += JangsEngine.RunSteps(root, inputs, null, clock >= 0 ? 1 : Math.Min(batch, steps - i));
+						i += SandwiredEngine.RunSteps(root, inputs, null, clock >= 0 ? 1 : Math.Min(batch, steps - i));
 					}
 				}
 
 				Run(500);
 				System.Diagnostics.Stopwatch timer = System.Diagnostics.Stopwatch.StartNew();
 				Run(4000);
-				line += $" | {GpuSimulator.Status}: {4000 / timer.Elapsed.TotalSeconds:F0} steps/s, {JangsEngine.Diagnostics.DeltaCycles} deltas";
+				line += $" | {GpuSimulator.Status}: {4000 / timer.Elapsed.TotalSeconds:F0} steps/s, {SandwiredEngine.Diagnostics.DeltaCycles} deltas";
 			}
 
 			TestContext.Progress.WriteLine(line);

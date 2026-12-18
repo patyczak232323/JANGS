@@ -62,7 +62,7 @@ namespace DLS.Graphics
 			else
 			{
 				scrollViewBounds = Bounds2D.CreateFromCentreAndSize(UI.Centre, new Vector2(UI.Width * 0.4f, UI.Height * 0.8f));
-				JangsUI.DrawSectionHeader("ROM EDITOR", scrollViewBounds.TopLeft + Vector2.up * 2.8f, UI.Width * 0.65f, true, romInfo);
+				SandwiredUI.DrawSectionHeader("ROM EDITOR", scrollViewBounds.TopLeft + Vector2.up * 2.8f, UI.Width * 0.65f, true, romInfo);
 			}
 
 			ScrollViewTheme scrollTheme = DrawSettings.ActiveUITheme.ScrollTheme;
@@ -152,7 +152,7 @@ namespace DLS.Graphics
 			ProgramFiles files = Project.ActiveProject.programFiles;
 			if (Time.unscaledTime > nextFileListTime) ListFiles(ChosenFile);
 
-			Bounds2D header = JangsUI.DrawSectionHeader("PROGRAM FILE", topLeft, width);
+			Bounds2D header = SandwiredUI.DrawSectionHeader("PROGRAM FILE", topLeft, width);
 			float y = header.Bottom - spacing;
 			WheelSelectorTheme wheel = MenuHelper.Theme.OptionsWheel;
 			wheel.buttonTheme.fontSize *= 0.8f;
@@ -163,7 +163,7 @@ namespace DLS.Graphics
 			InputFieldTheme inputTheme = MenuHelper.Theme.ChipNameInputField;
 			inputTheme.fontSize = MenuHelper.Theme.FontSizeRegular;
 			int startOld = StartWord;
-			DesktopTheme.Text("First word", new Vector2(topLeft.x, y - rowSize.y / 2), 0.6f, JangsUI.SecondaryText);
+			DesktopTheme.Text("First word", new Vector2(topLeft.x, y - rowSize.y / 2), 0.6f, SandwiredUI.SecondaryText);
 			UI.InputField(ID_StartWord, inputTheme, new Vector2(topLeft.x + width, y), new Vector2(8, rowSize.y), "0", Anchor.TopRight, 1, ValidateStartWord);
 			y -= rowSize.y + spacing;
 
@@ -176,7 +176,7 @@ namespace DLS.Graphics
 				foreach (string line in DesktopTheme.Wrap(note, width, 0.46f))
 				{
 					y -= 1.4f;
-					DesktopTheme.Text(line, new Vector2(topLeft.x, y), 0.46f, fileError != null ? JangsUI.Gold : JangsUI.DimText);
+					DesktopTheme.Text(line, new Vector2(topLeft.x, y), 0.46f, fileError != null ? SandwiredUI.Gold : SandwiredUI.DimText);
 				}
 
 				y -= 0.6f;

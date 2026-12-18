@@ -54,7 +54,7 @@ namespace DLS.Benchmarks
 		public void SetUp() => library = TestLibrary.Create();
 
 		[TearDown]
-		public void TearDown() => JangsEngine.Reset();
+		public void TearDown() => SandwiredEngine.Reset();
 
 		[OneTimeTearDown]
 		public void WriteReport()
@@ -112,11 +112,11 @@ namespace DLS.Benchmarks
 				uint before = c.Get("OUT_PORT");
 				for (int i = 0; i < 3; i++) c.Tick();
 				Assert.AreEqual((before + 1) & 15, c.Get("OUT_PORT"), $"CPU4 stopped counting on the {path} path");
-				JangsEngine.Reset();
+				SandwiredEngine.Reset();
 			}
 		}
 
-		// The example projects as JANGS ships them, on the three ways a platform can run them:
+		// The example projects as Sandwired ships them, on the three ways a platform can run them:
 		// LUT only (no run-time code: IL2CPP builds before the interpreter existed), the gate
 		// program interpreter (IL2CPP builds now: Android, WebGL) and generated code (desktop).
 		[TestCase("Basics", 12000)]
@@ -140,7 +140,7 @@ namespace DLS.Benchmarks
 					ChipLibrary projectLibrary = TestLibrary.Create(chips);
 					ChipDescription root = chips.Single(c => c.Name == startChip);
 					TestCircuit c = new(root, projectLibrary, mode == "LUT only" ? EnginePaths.Force(EnginePath.FullLut) : null);
-					JangsEngine.StepsPerClockTransition = 1;
+					SandwiredEngine.StepsPerClockTransition = 1;
 					bool clockInput = root.InputPins.Any(p => p.Name == "CLK");
 					void Run(int count)
 					{
@@ -156,7 +156,7 @@ namespace DLS.Benchmarks
 					CombinationalJitCompiler.ForceInterpreter = EngineSetup.InterpreterForced;
 					CombinationalJitCompiler.NotifyDescriptionsChanged();
 					FeedbackJitCompiler.NotifyDescriptionsChanged();
-					JangsEngine.Reset();
+					SandwiredEngine.Reset();
 				}
 			}
 		}
@@ -183,7 +183,7 @@ namespace DLS.Benchmarks
 						c.Step();
 					}
 				});
-				JangsEngine.Reset();
+				SandwiredEngine.Reset();
 			}
 		}
 

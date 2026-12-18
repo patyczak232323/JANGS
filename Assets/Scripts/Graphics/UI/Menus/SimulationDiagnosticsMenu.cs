@@ -141,7 +141,7 @@ namespace DLS.Graphics
 				: project.simPaused
 					? "PAUSED"
 					: "RUNNING";
-			return $"FRAME {JangsEngine.SimulationFrame}   |   {state}";
+			return $"FRAME {SandwiredEngine.SimulationFrame}   |   {state}";
 		}
 
 		static void DrawTopHeader(
@@ -155,7 +155,7 @@ namespace DLS.Graphics
 			Bounds2D bounds = UI.PrevBounds;
 
 			UI.DrawText(
-				"JANGS  /  SIMULATION DIAGNOSTICS",
+				"SANDWIRED  /  SIMULATION DIAGNOSTICS",
 				theme.FontBold,
 				theme.FontSizeRegular * 1.02f,
 				bounds.CentreLeft + Vector2.right * 1f,
@@ -188,7 +188,7 @@ namespace DLS.Graphics
 			const float bodyHeight = 8.4f;
 			UI.DrawPanel(pos, new Vector2(leftColumnWidth, bodyHeight), bodyCol, Anchor.TopLeft);
 			Bounds2D bounds = UI.PrevBounds;
-			JangsEngine.DiagnosticsSnapshot diag = JangsEngine.Diagnostics;
+			SandwiredEngine.DiagnosticsSnapshot diag = SandwiredEngine.Diagnostics;
 
 			Vector2 line = bounds.TopLeft + new Vector2(innerPad, -1.05f);
 			float lineStep = 1.55f;
@@ -630,7 +630,7 @@ namespace DLS.Graphics
 			float zY = bounds.Bottom + 1.98f;
 
 			int startFrame = samples[start].Frame;
-			int endFrame = Math.Max(samples[^1].Frame, JangsEngine.SimulationFrame);
+			int endFrame = Math.Max(samples[^1].Frame, SandwiredEngine.SimulationFrame);
 			int frameSpan = Math.Max(1, endFrame - startFrame);
 
 			float XForFrame(int frame) =>

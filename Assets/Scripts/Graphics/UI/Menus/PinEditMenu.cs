@@ -53,7 +53,7 @@ namespace DLS.Graphics
 				Vector2 inputFieldSize = unpaddedSize + new Vector2(padX, 2.25f);
 				Vector2 pos = MenuHelper.PopupCentre(4);
 				Vector2 headerTopLeft = new(pos.x - inputFieldSize.x / 2f, pos.y + inputFieldSize.y / 2f + 3f);
-				JangsUI.DrawSectionHeader("PIN SETTINGS", headerTopLeft, inputFieldSize.x, true);
+				SandwiredUI.DrawSectionHeader("PIN SETTINGS", headerTopLeft, inputFieldSize.x, true);
 
 				// Draw input field
 				// The name field keeps the focus, unless the description was clicked: a field that

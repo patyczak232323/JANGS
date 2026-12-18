@@ -4,10 +4,10 @@ using UnityEngine;
 
 namespace DLS.Graphics
 {
-	// The JANGS logo: a chip with a gold J on it, drawn with UI shapes. The app icon
+	// The Sandwired logo: a chip with a gold S on it, drawn with UI shapes. The app icon
 	// (Assets/Build/Icon.png) is the same drawing on a rounded square
 	// with the same geometry (unit square -1..1, y up).
-	public static class JangsLogo
+	public static class SandwiredLogo
 	{
 		static readonly Color Body = ColHelper.MakeCol255(30, 33, 50);
 		static readonly Color Border = ColHelper.MakeCol255(72, 108, 233);
@@ -25,12 +25,12 @@ namespace DLS.Graphics
 		// LetterLeft..LetterRight, LetterBottom..LetterTop, like the pixel font of the title.
 		static readonly string[] LetterPixels =
 		{
-			"..##",
-			"...#",
-			"...#",
-			"...#",
+			".##.",
 			"#..#",
-			".##."
+			"#...",
+			".##.",
+			"...#",
+			"###."
 		};
 		const float LetterLeft = -0.24f;
 		const float LetterRight = 0.24f;

@@ -88,7 +88,7 @@ namespace DLS.Graphics
 
 				if (items.Count == 0)
 				{
-					DesktopTheme.Text("Nothing matches \"" + query + "\".", new Vector2(topLeft.x + 1f, y - RowHeight / 2), 0.5f, JangsUI.DimText);
+					DesktopTheme.Text("Nothing matches \"" + query + "\".", new Vector2(topLeft.x + 1f, y - RowHeight / 2), 0.5f, SandwiredUI.DimText);
 					UI.OverridePreviousBounds(Bounds2D.CreateFromTopLeftAndSize(new Vector2(topLeft.x, y), new Vector2(Width, RowHeight)));
 				}
 
@@ -109,7 +109,7 @@ namespace DLS.Graphics
 
 				if (items.Count > last)
 				{
-					DesktopTheme.Text($"{items.Count - last} more: keep typing or use the arrow keys", new Vector2(topLeft.x + 1f, y - 0.9f), 0.4f, JangsUI.DimText);
+					DesktopTheme.Text($"{items.Count - last} more: keep typing or use the arrow keys", new Vector2(topLeft.x + 1f, y - 0.9f), 0.4f, SandwiredUI.DimText);
 					UI.OverridePreviousBounds(Bounds2D.CreateFromTopLeftAndSize(new Vector2(topLeft.x, y), new Vector2(Width, 1.8f)));
 				}
 
@@ -137,8 +137,8 @@ namespace DLS.Graphics
 		static bool DrawRow(Item item, Bounds2D row, bool isSelected)
 		{
 			bool pressed = UI.Button(string.Empty, isSelected ? DesktopTheme.Primary : DesktopTheme.Quiet, row.TopLeft, row.Size, item.Enabled, false, false, Anchor.TopLeft, false, 0, false, false);
-			Color textCol = item.Enabled ? Color.white : JangsUI.DimText;
-			Color detailCol = isSelected ? new Color(1, 1, 1, 0.8f) : JangsUI.DimText;
+			Color textCol = item.Enabled ? Color.white : SandwiredUI.DimText;
+			Color detailCol = isSelected ? new Color(1, 1, 1, 0.8f) : SandwiredUI.DimText;
 
 			// Chips are tagged ADD or EDIT; commands are not tagged.
 			const float kindWidth = 4.2f;

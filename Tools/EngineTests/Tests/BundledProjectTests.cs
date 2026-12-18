@@ -10,14 +10,14 @@ using NUnit.Framework;
 
 namespace DLS.Tests
 {
-	// The example projects that come with JANGS (Assets/Resources/BundledProjects), as files:
+	// The example projects that come with Sandwired (Assets/Resources/BundledProjects), as files:
 	// complete, opening without unsaved changes, and installing with their programs.
 	public class BundledProjectTests
 	{
 		static readonly string[] Projects = { "Basics", "Clock", "Computer" };
 
 		[TearDown]
-		public void TearDown() => JangsEngine.Reset();
+		public void TearDown() => SandwiredEngine.Reset();
 
 		[Test]
 		public void TheExamplesAreTheOnesInstalled()

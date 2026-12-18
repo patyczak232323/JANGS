@@ -185,7 +185,7 @@ namespace DLS.Game
 				char touchKey = MobileUI.IsActive ? MobileKeyPad.HeldKey : '\0';
 				if (touchKey == '\0' && MobileUI.IsActive) touchKey = FindKeyChipUnderHeldPointer();
 				SimKeyboardHelper.TouchHeldKey = touchKey;
-				JangsEngine.UpdateKeyboardInputFromMainThread();
+				SandwiredEngine.UpdateKeyboardInputFromMainThread();
 			}
 
 			programFiles.Update();
@@ -489,7 +489,7 @@ namespace DLS.Game
 					SaveFromDescription(descNew);
 				}
 
-				SimChip simChip = JangsEngine.BuildChip(devChip.LastSavedDescription, chipLibrary);
+				SimChip simChip = SandwiredEngine.BuildChip(devChip.LastSavedDescription, chipLibrary);
 				devChip.SetSimChip(simChip);
 				SetNewActiveDevChip(devChip);
 			}
@@ -560,7 +560,7 @@ namespace DLS.Game
 			SimChip simChip = rootSimChip.GetSubChipFromID(chip.ID);
 			simChip.InternalState[PortChip.PortIndex] = number;
 			chip.InternalData[0] = number;
-			JangsEngine.NotifyPortNumbersChanged();
+			SandwiredEngine.NotifyPortNumbersChanged();
 		}
 
 		// Rom has been edited, so simulation must be updated
@@ -893,16 +893,16 @@ namespace DLS.Game
 
 			while (simThreadActive)
 			{
-				JangsEngine.ApplyPendingModifications();
+				SandwiredEngine.ApplyPendingModifications();
 
 				// Power-on/topology settling is not a simulation tick and must also run
 				// while the user has the simulator paused. No clock edge or sequential
 				// component is advanced by EnsureInitialized().
-				JangsEngine.StepsPerClockTransition = stepsPerClockTransition;
+				SandwiredEngine.StepsPerClockTransition = stepsPerClockTransition;
 				SimChip initChip = rootSimChip;
 				if (initChip != null)
 				{
-					JangsEngine.EnsureInitialized(initChip, inputPins, audioState.simAudio);
+					SandwiredEngine.EnsureInitialized(initChip, inputPins, audioState.simAudio);
 				}
 
 				ProcessReplayControlCommand(initChip);
@@ -913,14 +913,14 @@ namespace DLS.Game
 					simLastMainThreadSyncFrame = mainThreadFrameCount;
 					// Update graphical state from sim
 					// Note: update graphical state even when paused so that subchips are automatically if viewed
-					JangsEngine.SynchronizePins();
+					SandwiredEngine.SynchronizePins();
 					ViewedChip.UpdateStateFromSim(ViewedSimChip, !CanEditViewedChip);
 
 					// Log sim time
 					if (debug_logSimTime)
 					{
 						double elapsedMs = stopwatchTotal.ElapsedTicks * (1000.0 / Stopwatch.Frequency);
-						int frame = JangsEngine.SimulationFrame;
+						int frame = SandwiredEngine.SimulationFrame;
 						if (frame > 0) UnityEngine.Debug.Log($"Avg sim step time: {elapsedMs / frame} ms NumSteps: {frame} secs: {elapsedMs / 1000.0:0.00}");
 					}
 				}
@@ -929,7 +929,7 @@ namespace DLS.Game
 				// Also handle advancing a single step
 				if (simPaused && !advanceSingleSimStep)
 				{
-					JangsEngine.UpdatePaused();
+					SandwiredEngine.UpdatePaused();
 					stopwatchTotal.Stop();
 					Thread.Sleep(10);
 					continue;
@@ -948,15 +948,15 @@ namespace DLS.Game
 				if (!stopwatchTotal.IsRunning) stopwatchTotal.Start();
 
 				// ---- Run sim ----
-				JangsEngine.StepsPerClockTransition = stepsPerClockTransition;
+				SandwiredEngine.StepsPerClockTransition = stepsPerClockTransition;
 				SimChip simChip = rootSimChip;
 				if (simChip == null) continue; // Could potentially be null for a frame when switching between chips
-				JangsEngine.SetInspectionChip(ViewedSimChip);
+				SandwiredEngine.SetInspectionChip(ViewedSimChip);
 
 				// On the GPU several steps run in one go: as many as take a few milliseconds.
 				const double togetherMs = 4;
 				double stepsDue = Math.Max(1, togetherMs / targetTickDurationMs);
-				int steps = JangsEngine.RunSteps(simChip, inputPins, audioState.simAudio, singleStep ? 1 : (int)Math.Min(stepsDue, stepsTogether));
+				int steps = SandwiredEngine.RunSteps(simChip, inputPins, audioState.simAudio, singleStep ? 1 : (int)Math.Min(stepsDue, stepsTogether));
 				double runMs = stopwatch.Elapsed.TotalMilliseconds;
 				if (runMs > togetherMs) stepsTogether = Math.Max(1, stepsTogether / 2);
 				else if (runMs < togetherMs / 2 && steps == stepsTogether && stepsTogether < 1024) stepsTogether *= 2;
@@ -1019,12 +1019,12 @@ namespace DLS.Game
 		// breakpoints, and runs as many steps as the target rate asks for within a time budget.
 		void RunMainThreadSimulationFrame()
 		{
-			JangsEngine.ApplyPendingModifications();
-			JangsEngine.StepsPerClockTransition = stepsPerClockTransition;
+			SandwiredEngine.ApplyPendingModifications();
+			SandwiredEngine.StepsPerClockTransition = stepsPerClockTransition;
 			SimChip root = rootSimChip;
 			if (root == null) return;
 
-			JangsEngine.EnsureInitialized(root, inputPins, audioState.simAudio);
+			SandwiredEngine.EnsureInitialized(root, inputPins, audioState.simAudio);
 			ProcessReplayControlCommand(root);
 
 			int steps;
@@ -1043,14 +1043,14 @@ namespace DLS.Game
 				mainThreadTickDebt -= steps;
 			}
 
-			if (steps == 0) JangsEngine.UpdatePaused();
+			if (steps == 0) SandwiredEngine.UpdatePaused();
 
 			Stopwatch budget = Stopwatch.StartNew();
 			int ran = 0;
 			while (ran < steps)
 			{
-				JangsEngine.SetInspectionChip(ViewedSimChip);
-				JangsEngine.RunStep(root, inputPins, audioState.simAudio);
+				SandwiredEngine.SetInspectionChip(ViewedSimChip);
+				SandwiredEngine.RunStep(root, inputPins, audioState.simAudio);
 				ran++;
 
 				Breakpoint hit = SimulationBreakpoints.Check(root);

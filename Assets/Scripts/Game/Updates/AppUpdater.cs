@@ -10,13 +10,13 @@ using Debug = UnityEngine.Debug;
 
 namespace DLS.Game.Updates
 {
-	// Looks for a newer JANGS release on GitHub and installs it.
+	// Looks for a newer Sandwired release on GitHub and installs it.
 	// - Windows and Linux builds download the release zip, unpack it next to the download and
-	//   start a small script that copies it over this installation once JANGS has quit, then
+	//   start a small script that copies it over this installation once Sandwired has quit, then
 	//   starts the new version.
 	// - Android downloads the release's APK and installs it with PackageInstaller
-	//   (Assets/Plugins/Android/JangsApkInstaller.java). Android 12+ lets JANGS update itself
-	//   without a dialog once installs from JANGS are allowed; the update then closes the app.
+	//   (Assets/Plugins/Android/SandwiredApkInstaller.java). Android 12+ lets Sandwired update itself
+	//   without a dialog once installs from Sandwired are allowed; the update then closes the app.
 	// - The editor, WebGL and other platforms open the release page instead.
 	public static class AppUpdater
 	{
@@ -64,8 +64,8 @@ namespace DLS.Game.Updates
 		public static string StatusText => Current switch
 		{
 			State.Checking => "Checking for updates...",
-			State.UpToDate => $"JANGS v{Main.JangsVersion} is the latest version",
-			State.Available => $"JANGS v{LatestVersion} is available",
+			State.UpToDate => $"Sandwired v{Main.SandwiredVersion} is the latest version",
+			State.Available => $"Sandwired v{LatestVersion} is available",
 			State.Downloading => $"Downloading v{LatestVersion}: {Mathf.RoundToInt(DownloadProgress * 100)}%",
 			State.Unpacking => $"Unpacking v{LatestVersion}...",
 			State.Installing => androidStatus == "confirm" ? $"Confirm the update to v{LatestVersion} in Android's dialog" : $"Installing v{LatestVersion}...",
@@ -98,7 +98,7 @@ namespace DLS.Game.Updates
 			Error = string.Empty;
 			check = UnityWebRequest.Get(ReleaseInfo.LatestReleaseApiUrl);
 			check.SetRequestHeader("Accept", "application/vnd.github+json");
-			check.SetRequestHeader("User-Agent", "JANGS-Updater");
+			check.SetRequestHeader("User-Agent", "Sandwired-Updater");
 			check.timeout = 20;
 			check.SendWebRequest();
 			Current = State.Checking;
@@ -109,8 +109,8 @@ namespace DLS.Game.Updates
 			if (latest == null || Current != State.Available) return;
 
 			UpdatePlatform platform = Platform;
-			bool hasAsset = latest.TryGetAsset(platform, out string assetUrl, out long assetSize);
-			expectedSha256 = latest.TryGetSha256(platform, out string sha256) ? sha256 : null;
+			bool hasAsset = latest.TryGetAsset(platform, out string assetUrl, out long assetSize, LegacyInstall);
+			expectedSha256 = latest.TryGetSha256(platform, out string sha256, LegacyInstall) ? sha256 : null;
 
 			if (platform == UpdatePlatform.Android && hasAsset)
 			{
@@ -158,19 +158,19 @@ namespace DLS.Game.Updates
 				}
 
 				latest = ReleaseInfo.Parse(request.downloadHandler.text);
-				Current = latest.IsNewerThan(Main.JangsVersion) ? State.Available : State.UpToDate;
+				Current = latest.IsNewerThan(Main.SandwiredVersion) ? State.Available : State.UpToDate;
 			}
 		}
 
 		static void StartDownload(string url)
 		{
-			downloadDir = Path.Combine(Application.temporaryCachePath, "JangsUpdate");
+			downloadDir = Path.Combine(Application.temporaryCachePath, "SandwiredUpdate");
 			if (Directory.Exists(downloadDir)) Directory.Delete(downloadDir, true);
 			Directory.CreateDirectory(downloadDir);
 
-			string zipPath = Path.Combine(downloadDir, ReleaseInfo.AssetName(Platform));
+			string zipPath = Path.Combine(downloadDir, ReleaseInfo.AssetName(Platform, LegacyInstall));
 			download = new UnityWebRequest(url, UnityWebRequest.kHttpVerbGET, new DownloadHandlerFile(zipPath) { removeFileOnAbort = true }, null);
-			download.SetRequestHeader("User-Agent", "JANGS-Updater");
+			download.SetRequestHeader("User-Agent", "Sandwired-Updater");
 			download.SendWebRequest();
 			Current = State.Downloading;
 		}
@@ -188,7 +188,7 @@ namespace DLS.Game.Updates
 				}
 			}
 
-			string zipPath = Path.Combine(downloadDir, ReleaseInfo.AssetName(Platform));
+			string zipPath = Path.Combine(downloadDir, ReleaseInfo.AssetName(Platform, LegacyInstall));
 			long downloadedSize = new FileInfo(zipPath).Length;
 			if (expectedDownloadSize > 0 && downloadedSize != expectedDownloadSize)
 			{
@@ -253,7 +253,7 @@ namespace DLS.Game.Updates
 		{
 			using AndroidJavaClass unityPlayer = new("com.unity3d.player.UnityPlayer");
 			using AndroidJavaObject activity = unityPlayer.GetStatic<AndroidJavaObject>("currentActivity");
-			androidInstaller ??= new AndroidJavaClass("com.jangs.updater.JangsApkInstaller");
+			androidInstaller ??= new AndroidJavaClass("com.sandwired.updater.SandwiredApkInstaller");
 			androidStatus = string.Empty;
 			androidInstaller.CallStatic("install", activity, apkPath);
 			Current = State.Installing;
@@ -300,14 +300,14 @@ namespace DLS.Game.Updates
 		{
 			Error = string.IsNullOrEmpty(message) ? "unknown error" : message;
 			Current = State.Failed;
-			Debug.LogWarning("JANGS update: " + Error);
+			Debug.LogWarning("Sandwired update: " + Error);
 		}
 
 		// The install script leaves a marker in the download folder when it could not copy the
 		// update and started this version again instead.
 		static bool ReportFailedInstall()
 		{
-			string folder = Path.Combine(Application.temporaryCachePath, "JangsUpdate");
+			string folder = Path.Combine(Application.temporaryCachePath, "SandwiredUpdate");
 			string marker = Path.Combine(folder, UpdateInstallScript.FailedMarker);
 			if (!File.Exists(marker)) return false;
 
@@ -324,11 +324,16 @@ namespace DLS.Game.Updates
 			return true;
 		}
 
+		// A desktop install whose player is still called JANGS (installed before the rename)
+		// updates from the release's JANGS-named copies, so its player keeps its name.
+		static bool LegacyInstall => Platform != UpdatePlatform.Android && !Application.isEditor &&
+			string.Equals(Path.GetFileName(Application.dataPath), ReleaseInfo.LegacyName + "_Data", StringComparison.Ordinal);
+
 		// The player's folder: <install>/<name>_Data is Application.dataPath.
 		static string InstallFolder => Directory.GetParent(Application.dataPath).FullName;
 
 		// Possible names of the player executable: Unity names the Linux player after the build
-		// without an extension (JANGS), or with .x86_64 when built from the editor.
+		// without an extension (Sandwired), or with .x86_64 when built from the editor.
 		static string[] ExecutableCandidates
 		{
 			get
@@ -343,7 +348,7 @@ namespace DLS.Game.Updates
 		{
 			try
 			{
-				string probe = Path.Combine(InstallFolder, ".jangs-update-check");
+				string probe = Path.Combine(InstallFolder, ".sandwired-update-check");
 				File.WriteAllText(probe, string.Empty);
 				File.Delete(probe);
 				return Array.Exists(ExecutableCandidates, name => File.Exists(Path.Combine(InstallFolder, name)));

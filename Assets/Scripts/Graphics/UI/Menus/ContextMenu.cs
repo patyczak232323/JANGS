@@ -405,7 +405,7 @@ namespace DLS.Graphics
 					if (entry.Text == menuDividerString)
 					{
 						pos.y += 0.5f * dirY;
-						UI.DrawPanel(pos, new Vector2(menuWidth, 0.12f), JangsUI.Accent * 0.7f, Anchor.CentreLeft);
+						UI.DrawPanel(pos, new Vector2(menuWidth, 0.12f), SandwiredUI.Accent * 0.7f, Anchor.CentreLeft);
 						pos.y += 0.5f * dirY;
 					}
 					else
@@ -425,8 +425,8 @@ namespace DLS.Graphics
 				Bounds2D bounds = UI.GetCurrentBoundsScope();
 				Vector2 menuSize = new(menuWidth, bounds.Height);
 				// A card in the app's own style.
-				UI.ModifyPanel(panelID, bounds.Centre, menuSize + Vector2.one * 0.3f, JangsUI.SurfaceRaised);
-				JangsUI.DrawFrame(Bounds2D.CreateFromCentreAndSize(bounds.Centre, menuSize + Vector2.one * 0.3f));
+				UI.ModifyPanel(panelID, bounds.Centre, menuSize + Vector2.one * 0.3f, SandwiredUI.SurfaceRaised);
+				SandwiredUI.DrawFrame(Bounds2D.CreateFromCentreAndSize(bounds.Centre, menuSize + Vector2.one * 0.3f));
 			}
 
 			wasMouseOverMenu = UI.MouseInsideBounds(UI.PrevBounds);
@@ -436,9 +436,9 @@ namespace DLS.Graphics
 				if (mobile)
 				{
 					// The chip, pin or wire the menu belongs to, as a title rather than a disabled row.
-					UI.DrawPanel(pos, buttonSize, JangsUI.Surface, anchor);
+					UI.DrawPanel(pos, buttonSize, SandwiredUI.Surface, anchor);
 					UI.DrawText(contextMenuHeader.Trim().ToUpperInvariant(), DrawSettings.ActiveUITheme.FontBold, theme.fontSize * 0.9f,
-						UI.PrevBounds.CentreLeft + Vector2.right * textOffset, Anchor.TextCentreLeft, JangsUI.Accent);
+						UI.PrevBounds.CentreLeft + Vector2.right * textOffset, Anchor.TextCentreLeft, SandwiredUI.Accent);
 				}
 				else
 				{

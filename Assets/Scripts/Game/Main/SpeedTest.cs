@@ -118,7 +118,7 @@ namespace DLS.Game
 			}
 			finally
 			{
-				JangsEngine.Reset();
+				SandwiredEngine.Reset();
 				GpuSimulator.SelectedDevice = Main.ActiveAppSettings.GpuSimulationDevice;
 				GpuSimulator.Mode = Main.ActiveAppSettings.GpuSimulationMode == (int)GpuMode.EveryGate ? GpuMode.EveryGate : GpuMode.Auto;
 			}
@@ -126,13 +126,13 @@ namespace DLS.Game
 
 		static string Measure(ChipDescription description, ChipLibrary library, string device)
 		{
-			JangsEngine.Reset();
-			SimChip root = JangsEngine.BuildChip(description, library);
+			SandwiredEngine.Reset();
+			SimChip root = SandwiredEngine.BuildChip(description, library);
 			DevPinInstance[] inputs = description.InputPins.Select(p => new DevPinInstance(p, true)).ToArray();
 			DevPinInstance clock = inputs.FirstOrDefault(p => p.Name == "CLK");
 			GpuSimulator.SelectedDevice = device;
 			GpuSimulator.Mode = GpuMode.EveryGate;
-			JangsEngine.StepsPerClockTransition = 1;
+			SandwiredEngine.StepsPerClockTransition = 1;
 
 			int step = 0;
 			double StepsPerSecond(double seconds)
@@ -142,7 +142,7 @@ namespace DLS.Game
 				while (!stop && timer.Elapsed.TotalSeconds < seconds)
 				{
 					if (clock != null) clock.Pin.PlayerInputState = (uint)(step & 1);
-					step += JangsEngine.RunSteps(root, inputs, null, clock != null ? 1 : 20);
+					step += SandwiredEngine.RunSteps(root, inputs, null, clock != null ? 1 : 20);
 				}
 
 				return (step - first) / timer.Elapsed.TotalSeconds;

@@ -3,8 +3,8 @@ using System.Text;
 
 namespace DLS.Game.Updates
 {
-	// The script that replaces a desktop installation with a downloaded release. JANGS starts
-	// it and quits; the script waits for JANGS to exit, copies the new files over the old ones,
+	// The script that replaces a desktop installation with a downloaded release. Sandwired starts
+	// it and quits; the script waits for Sandwired to exit, copies the new files over the old ones,
 	// deletes the download and starts the new version. If copying fails it leaves FailedMarker in
 	// the download folder and starts the installed version again, which then reports the failure.
 	public static class UpdateInstallScript

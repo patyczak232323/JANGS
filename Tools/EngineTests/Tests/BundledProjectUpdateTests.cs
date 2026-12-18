@@ -132,7 +132,7 @@ namespace DLS.Tests
 		[Test, Explicit]
 		public void PrintStamps()
 		{
-			string root = Environment.GetEnvironmentVariable("JANGS_EXAMPLES") ?? Path.GetDirectoryName(SavedChips.ProjectFolder("Basics"));
+			string root = Environment.GetEnvironmentVariable("SANDWIRED_EXAMPLES") ?? Path.GetDirectoryName(SavedChips.ProjectFolder("Basics"));
 			foreach (string name in BundledProjectInstaller.ProjectNames) Console.WriteLine($"STAMP (\"{name}\", \"{StampOfFolder(Path.Combine(root, name))}\"),");
 		}
 	}

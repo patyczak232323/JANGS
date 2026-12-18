@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Play JANGS in your browser: coming with the first release</title>
+<title>Play Sandwired in your browser: coming with the first release</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="../images/logo.png">
 <meta name="theme-color" content="#231f20">
@@ -22,20 +22,20 @@
 <div class="box">
 	<img src="../images/logo.png" alt="" width="64" height="64">
 	<h1 data-t="title">The browser version is on its way</h1>
-	<p data-t="text">JANGS has not had its first release yet. The browser version appears here together with it.</p>
-	<a class="btn primary" href="https://github.com/patyczak232323/JANGS" data-t="source">Source code on GitHub</a>
-	<a class="btn" href="../" data-t="back">Back to the JANGS page</a>
+	<p data-t="text">Sandwired has not had its first release yet. The browser version appears here together with it.</p>
+	<a class="btn primary" href="https://github.com/patyczak232323/Sandwired" data-t="source">Source code on GitHub</a>
+	<a class="btn" href="../" data-t="back">Back to the Sandwired page</a>
 </div>
 <script>
 	// The same language choice as on the main page: the switch there wins, otherwise the browser's language.
 	var pl = {
 		title: "Wersja przeglądarkowa jest w drodze",
-		text: "JANGS nie ma jeszcze pierwszego wydania. Wersja przeglądarkowa pojawi się tu razem z nim.",
+		text: "Sandwired nie ma jeszcze pierwszego wydania. Wersja przeglądarkowa pojawi się tu razem z nim.",
 		source: "Kod źródłowy na GitHubie",
-		back: "Wróć na stronę JANGS"
+		back: "Wróć na stronę Sandwired"
 	};
 	try {
-		var chosen = localStorage.getItem("jangs-lang");
+		var chosen = localStorage.getItem("sandwired-lang");
 		var first = ((navigator.languages && navigator.languages[0]) || navigator.language || "").toLowerCase();
 		if (chosen === "pl" || (!chosen && first.indexOf("pl") === 0)) {
 			document.documentElement.lang = "pl";

@@ -12,7 +12,7 @@ namespace DLS.Description
 
 		// ---- Memory ----
 		// Numeric value 5 is intentionally unused (removed built-in dev RAM).
-		// RAM is user-defined circuitry in JANGS, not a simulator primitive.
+		// RAM is user-defined circuitry in Sandwired, not a simulator primitive.
 		Rom_256x16 = 6,
 
 		// ---- Displays ----

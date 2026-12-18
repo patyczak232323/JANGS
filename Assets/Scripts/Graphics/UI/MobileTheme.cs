@@ -34,10 +34,10 @@ namespace DLS.Graphics
 		public static Color PanelCol => ColHelper.MakeCol255(28, 32, 41);
 		public static Color CardCol => ColHelper.MakeCol255(40, 45, 57);
 		public static Color LineCol => ColHelper.MakeCol255(60, 66, 82);
-		public static Color Accent => JangsUI.Accent;
+		public static Color Accent => SandwiredUI.Accent;
 		public static Color TextCol => Color.white;
-		public static Color SecondaryTextCol => JangsUI.SecondaryText;
-		public static Color DimTextCol => JangsUI.DimText;
+		public static Color SecondaryTextCol => SandwiredUI.SecondaryText;
+		public static Color DimTextCol => SandwiredUI.DimText;
 		public static Color WarningCol => new(1f, 0.82f, 0.3f);
 
 		static readonly Color inactiveButtonCol = ColHelper.MakeCol255(34, 38, 48);

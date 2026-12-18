@@ -38,7 +38,7 @@ namespace DLS.Graphics
 		public static Vector2 DrawLabelSectionOfLabelInputPair(Vector2 topLeft, Vector2 size, string label, Color labelCol, bool drawBackground)
 		{
 			const float pad = 1;
-			if (drawBackground) UI.DrawPanel(topLeft, size, JangsUI.Surface, Anchor.TopLeft);
+			if (drawBackground) UI.DrawPanel(topLeft, size, SandwiredUI.Surface, Anchor.TopLeft);
 			Vector2 centreLeft = topLeft + Vector2.down * size.y / 2;
 			UI.DrawText(label, Theme.FontRegular, Theme.FontSizeRegular, centreLeft + Vector2.right * pad, Anchor.TextCentreLeft, labelCol);
 			Vector2 centreRight = centreLeft + Vector2.right * size.x;
@@ -94,8 +94,8 @@ namespace DLS.Graphics
 		public static void DrawReservedMenuPanel(Draw.ID panelID, Bounds2D contentBounds, bool pad = true)
 		{
 			if (pad) contentBounds = Bounds2D.Grow(contentBounds, PanelUIPadding);
-			UI.ModifyPanel(panelID, contentBounds, JangsUI.SurfaceRaised);
-			JangsUI.DrawFrame(contentBounds);
+			UI.ModifyPanel(panelID, contentBounds, SandwiredUI.SurfaceRaised);
+			SandwiredUI.DrawFrame(contentBounds);
 		}
 
 		public static int DrawButtonPair(string nameA, string nameB, Vector2 topLeft, float width, bool addVerticalPadding, bool interactableA = true, bool interactableB = true, bool ignoreInputs = false)

@@ -37,7 +37,7 @@ jobs:
         include:
           - targetPlatform: StandaloneLinux64
             label: Linux x86_64
-            packageName: JANGS-Linux-x86_64
+            packageName: Sandwired-Linux-x86_64
 
     steps:
       - name: Restore workspace ownership
@@ -97,7 +97,7 @@ jobs:
         with:
           unityVersion: auto
           targetPlatform: ${{ matrix.targetPlatform }}
-          buildName: JANGS
+          buildName: Sandwired
           buildsPath: build
           # the Linux job edits ProjectSettings.asset just before (IL2CPP)
           allowDirtyBuild: true
@@ -214,7 +214,7 @@ jobs:
       - name: Build with Unity
         shell: pwsh
         run: |
-          $out = Join-Path $PWD 'build\StandaloneWindows64\JANGS.exe'
+          $out = Join-Path $PWD 'build\StandaloneWindows64\Sandwired.exe'
           $log = Join-Path $PWD 'unity-build.log'
           $unity = Start-Process -Wait -PassThru -NoNewWindow -FilePath $env:UNITY_EXE -ArgumentList `
             '-batchmode', '-quit', '-nographics', '-projectPath', "`"$PWD`"", '-buildTarget', 'Win64', `
@@ -232,7 +232,7 @@ jobs:
         run: |
           # The example projects on the processor, steps per second (Settings > Speed test).
           $report = Join-Path $env:RUNNER_TEMP 'speed.txt'
-          $game = Start-Process -PassThru -FilePath build\StandaloneWindows64\JANGS.exe -ArgumentList '-batchmode', '-speed-test', "`"$report`""
+          $game = Start-Process -PassThru -FilePath build\StandaloneWindows64\Sandwired.exe -ArgumentList '-batchmode', '-speed-test', "`"$report`""
           if (-not $game.WaitForExit(600000)) { $game.Kill(); throw "The speed test did not finish" }
           Get-Content $report
 
@@ -241,14 +241,14 @@ jobs:
         run: |
           set -euo pipefail
           # IL2CPP leaves its debug files next to the player; they are not part of the game.
-          tar -C build/StandaloneWindows64 --exclude='./*_BackUpThisFolder_ButDontShipItWithYourGame' -cf JANGS-Windows-x64.tar .
-          tar -tf JANGS-Windows-x64.tar | head -20
+          tar -C build/StandaloneWindows64 --exclude='./*_BackUpThisFolder_ButDontShipItWithYourGame' -cf Sandwired-Windows-x64.tar .
+          tar -tf Sandwired-Windows-x64.tar | head -20
 
       - name: Upload packaged build
         uses: actions/upload-artifact@v4
         with:
-          name: release-JANGS-Windows-x64
-          path: JANGS-Windows-x64.tar
+          name: release-Sandwired-Windows-x64
+          path: Sandwired-Windows-x64.tar
           if-no-files-found: error
           retention-days: 7
 
@@ -326,7 +326,7 @@ jobs:
           ANDROID_KEYALIAS_NAME: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           ANDROID_KEYALIAS_PASS: ${{ secrets.ANDROID_KEYALIAS_PASS }}
         run: |
-          # Every APK is signed with the JANGS release key, so one installs over another.
+          # Every APK is signed with the Sandwired release key, so one installs over another.
           # Unity's debug key would make Android refuse to update the installed app.
           missing=0
           for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASS ANDROID_KEYALIAS_NAME ANDROID_KEYALIAS_PASS; do
@@ -357,13 +357,13 @@ jobs:
           unityVersion: auto
           targetPlatform: Android
           androidExportType: androidPackage
-          androidKeystoreName: jangs.keystore
+          androidKeystoreName: sandwired.keystore
           androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
           androidVersionCode: ${{ steps.version_code.outputs.code }}
-          buildName: JANGS
+          buildName: Sandwired
           buildsPath: build
 
       - name: Clean transient Unity build state after failure
@@ -393,13 +393,13 @@ jobs:
           unityVersion: auto
           targetPlatform: Android
           androidExportType: androidPackage
-          androidKeystoreName: jangs.keystore
+          androidKeystoreName: sandwired.keystore
           androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
           androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
           androidVersionCode: ${{ steps.version_code.outputs.code }}
-          buildName: JANGS
+          buildName: Sandwired
           buildsPath: build
 
       - name: Collect APK
@@ -412,14 +412,14 @@ jobs:
             find build -maxdepth 4 -type f -print || true
             exit 1
           fi
-          cp "$apk" JANGS-Android-arm64.apk
-          ls -lh JANGS-Android-arm64.apk
+          cp "$apk" Sandwired-Android-arm64.apk
+          ls -lh Sandwired-Android-arm64.apk
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: release-JANGS-Android-arm64
-          path: JANGS-Android-arm64.apk
+          name: release-Sandwired-Android-arm64
+          path: Sandwired-Android-arm64.apk
           if-no-files-found: error
           retention-days: 7
 
@@ -439,7 +439,7 @@ jobs:
         shell: bash
         run: |
           # unity-builder writes the decoded keystore into the project folder.
-          find . -maxdepth 2 -name 'jangs.keystore' -print -delete || true
+          find . -maxdepth 2 -name 'sandwired.keystore' -print -delete || true
 
   # The WebGL editor image is large; the runners' Docker keeps its images on the RAID array
   # (/mnt/raid/github-runners-docker), so it no longer fills the system disk.
@@ -478,20 +478,20 @@ jobs:
         with:
           unityVersion: auto
           targetPlatform: WebGL
-          buildName: JANGS
+          buildName: Sandwired
           buildsPath: build
 
       - name: Package build
         shell: bash
         run: |
           set -euo pipefail
-          tar -C build/WebGL -cf "$GITHUB_WORKSPACE/JANGS-WebGL.tar" .
+          tar -C build/WebGL -cf "$GITHUB_WORKSPACE/Sandwired-WebGL.tar" .
 
       - name: Upload packaged build
         uses: actions/upload-artifact@v4
         with:
-          name: release-JANGS-WebGL
-          path: JANGS-WebGL.tar
+          name: release-Sandwired-WebGL
+          path: Sandwired-WebGL.tar
           if-no-files-found: error
           retention-days: 7
 
@@ -539,8 +539,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: android-unofficial
-          TITLE: JANGS — Unofficial
-          NOTES: Unofficial development build of JANGS for Windows x64, Linux x86_64, WebGL (browser) and Android ARM64. All files come from the same commit and workflow run.
+          TITLE: Sandwired — Unofficial
+          NOTES: Unofficial development build of Sandwired for Windows x64, Linux x86_64, WebGL (browser) and Android ARM64. All files come from the same commit and workflow run.
         run: |
           set -euo pipefail
 
@@ -565,12 +565,12 @@ jobs:
           fi
 
           assets=(
-            release-assets/JANGS-Windows-x64.zip
-            release-assets/JANGS-Linux-x86_64.zip
-            release-assets/JANGS-Android-arm64.apk
+            release-assets/Sandwired-Windows-x64.zip
+            release-assets/Sandwired-Linux-x86_64.zip
+            release-assets/Sandwired-Android-arm64.apk
           )
-          if [ -f release-assets/JANGS-WebGL.zip ]; then
-            assets+=(release-assets/JANGS-WebGL.zip)
+          if [ -f release-assets/Sandwired-WebGL.zip ]; then
+            assets+=(release-assets/Sandwired-WebGL.zip)
           else
             echo "::warning::WebGL was not built; publishing the other platforms only."
           fi

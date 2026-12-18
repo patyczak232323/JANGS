@@ -22,8 +22,8 @@ namespace DLS.Tests
 		public void SetUp()
 		{
 			string id = Guid.NewGuid().ToString("N").Substring(0, 12);
-			projectName = "JangsSaveTest_" + id;
-			globalChipName = "JangsGlobalTest_" + id;
+			projectName = "SandwiredSaveTest_" + id;
+			globalChipName = "SandwiredGlobalTest_" + id;
 		}
 
 		[TearDown]
@@ -189,10 +189,10 @@ namespace DLS.Tests
 			Assert.IsFalse(Loader.GlobalChipExists("../" + globalChipName));
 		}
 
-		// The rename from Rewired: data of an earlier version is found and copied over.
+		// The renames (Rewired, then JANGS): data of an earlier version is found and copied over.
 		static string TempRoot()
 		{
-			string root = Path.Combine(Path.GetTempPath(), "JangsMigrationTest_" + Guid.NewGuid().ToString("N").Substring(0, 12));
+			string root = Path.Combine(Path.GetTempPath(), "SandwiredMigrationTest_" + Guid.NewGuid().ToString("N").Substring(0, 12));
 			Directory.CreateDirectory(root);
 			return root;
 		}
@@ -210,7 +210,7 @@ namespace DLS.Tests
 			string root = TempRoot();
 			try
 			{
-				string persistent = Path.Combine(root, "JANGS", "JANGS");
+				string persistent = Path.Combine(root, "Sandwired", "Sandwired");
 				Directory.CreateDirectory(persistent);
 				string original = Path.Combine(root, "SebastianLague", "Digital-Logic-Sim");
 				WriteSave(original, "original");
@@ -219,7 +219,7 @@ namespace DLS.Tests
 				string source = SavePaths.LegacyDataFolders(persistent, RuntimePlatform.LinuxPlayer).First(SavePaths.HasSaveData);
 				Assert.AreEqual(Path.Combine(original, "Rewired"), source);
 
-				string target = Path.Combine(persistent, "JANGS");
+				string target = Path.Combine(persistent, "Sandwired");
 				SavePaths.CopySaveData(source, target);
 				Assert.AreEqual("rewired", File.ReadAllText(Path.Combine(target, "AppSettings.json")));
 				Assert.IsTrue(File.Exists(Path.Combine(target, "Projects", "Mine", SavePaths.ProjectFileName)));
@@ -233,12 +233,51 @@ namespace DLS.Tests
 		}
 
 		[Test]
+		public void DesktopFindsJangsDataUnderItsOwnCompanyAndProductName()
+		{
+			string root = TempRoot();
+			try
+			{
+				string persistent = Path.Combine(root, "Sandwired", "Sandwired");
+				Directory.CreateDirectory(persistent);
+				WriteSave(Path.Combine(root, "SebastianLague", "Digital-Logic-Sim", "Rewired"), "rewired");
+				string jangs = Path.Combine(root, "JANGS", "JANGS", "JANGS");
+				WriteSave(jangs, "jangs");
+
+				Assert.AreEqual(jangs, SavePaths.LegacyDataFolders(persistent, RuntimePlatform.WindowsPlayer).First(SavePaths.HasSaveData));
+				Assert.AreEqual(jangs, SavePaths.LegacyDataFolders(persistent, RuntimePlatform.LinuxPlayer).First(SavePaths.HasSaveData));
+			}
+			finally
+			{
+				Directory.Delete(root, true);
+			}
+		}
+
+		[Test]
+		public void BrowserFindsJangsDataOfAnotherPageOfTheSite()
+		{
+			string root = TempRoot();
+			try
+			{
+				string persistent = Path.Combine(root, "newpage");
+				Directory.CreateDirectory(persistent);
+				WriteSave(Path.Combine(root, "oldpage", "JANGS"), "jangs");
+
+				Assert.AreEqual(Path.Combine(root, "oldpage", "JANGS"), SavePaths.LegacyDataFolders(persistent, RuntimePlatform.WebGLPlayer).First(SavePaths.HasSaveData));
+			}
+			finally
+			{
+				Directory.Delete(root, true);
+			}
+		}
+
+		[Test]
 		public void DesktopFallsBackToTheOriginalAppFolder()
 		{
 			string root = TempRoot();
 			try
 			{
-				string persistent = Path.Combine(root, "JANGS", "JANGS");
+				string persistent = Path.Combine(root, "Sandwired", "Sandwired");
 				Directory.CreateDirectory(persistent);
 				File.WriteAllText(Path.Combine(persistent, "Player.log"), "not save data");
 				string original = Path.Combine(root, "SebastianLague", "Digital-Logic-Sim");

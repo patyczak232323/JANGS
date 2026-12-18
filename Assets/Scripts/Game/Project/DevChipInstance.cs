@@ -41,7 +41,7 @@ namespace DLS.Game
 		public void RebuildSimulation()
 		{
 			ChipDescription desc = DescriptionCreator.CreateChipDescription(this);
-			SimChip simChip = JangsEngine.BuildChip(desc, Project.ActiveProject.chipLibrary);
+			SimChip simChip = SandwiredEngine.BuildChip(desc, Project.ActiveProject.chipLibrary);
 			SetSimChip(simChip);
 		}
 
@@ -220,7 +220,7 @@ namespace DLS.Game
 			AddElement(subChip);
 			if (!isLoading)
 			{
-				JangsEngine.AddSubChip(SimChip, subChip.Description, Project.ActiveProject.chipLibrary, subChip.ID, subChip.InternalData);
+				SandwiredEngine.AddSubChip(SimChip, subChip.Description, Project.ActiveProject.chipLibrary, subChip.ID, subChip.InternalData);
 			}
 		}
 
@@ -229,7 +229,7 @@ namespace DLS.Game
 			AddElement(pin);
 			if (!isLoadingFromFile)
 			{
-				JangsEngine.AddPin(SimChip, pin.ID, pin.IsInputPin);
+				SandwiredEngine.AddPin(SimChip, pin.ID, pin.IsInputPin);
 			}
 		}
 
@@ -241,7 +241,7 @@ namespace DLS.Game
 
 			if (!isLoading)
 			{
-				JangsEngine.AddConnection(SimChip, wire.SourcePin.Address, wire.TargetPin.Address);
+				SandwiredEngine.AddConnection(SimChip, wire.SourcePin.Address, wire.TargetPin.Address);
 			}
 		}
 
@@ -263,7 +263,7 @@ namespace DLS.Game
 		{
 			DeleteWiresAttachedToPin(devPin.Pin);
 			RemoveElement(devPin);
-			JangsEngine.RemovePin(SimChip, devPin.ID);
+			SandwiredEngine.RemovePin(SimChip, devPin.ID);
 		}
 
 		public void DeleteWire(WireInstance wireToDelete)
@@ -274,7 +274,7 @@ namespace DLS.Game
 			// Remove from simulation
 			if (hasSimChip)
 			{
-				JangsEngine.RemoveConnection(SimChip, wireToDelete.SourcePin.Address, wireToDelete.TargetPin.Address);
+				SandwiredEngine.RemoveConnection(SimChip, wireToDelete.SourcePin.Address, wireToDelete.TargetPin.Address);
 			}
 
 			// If deleting bus line, automatically delete all other connecting wires
@@ -367,7 +367,7 @@ namespace DLS.Game
 			DeleteWiresAttachedToElement(subChip.ID);
 			RemoveElement(subChip);
 
-			if (hasSimChip) JangsEngine.RemoveSubChip(SimChip, subChip.ID);
+			if (hasSimChip) SandwiredEngine.RemoveSubChip(SimChip, subChip.ID);
 		}
 
 		// Delete subchip with given id (if it exists)

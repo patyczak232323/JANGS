@@ -62,14 +62,14 @@ jobs:
       # WebGL) run them because they cannot generate code at run time.
       - name: Tests on the interpreter (IL2CPP path)
         env:
-          JANGS_FORCE_INTERPRETER: "1"
+          SANDWIRED_FORCE_INTERPRETER: "1"
         run: dotnet test Tools/EngineTests --no-build -nologo --filter "Category!=Benchmark"
 
       # The GPU engine on lavapipe, a Vulkan driver that runs on the processor.
       - name: GPU engine tests
         env:
-          JANGS_GPU_ANY_DEVICE: "1"
-          JANGS_GPU_REQUIRED: "1"
+          SANDWIRED_GPU_ANY_DEVICE: "1"
+          SANDWIRED_GPU_REQUIRED: "1"
         run: dotnet test Tools/EngineTests --no-build -nologo --filter "FullyQualifiedName~GpuSimulatorTests"
 
       # In their own process: building large lookup tables in the background would otherwise

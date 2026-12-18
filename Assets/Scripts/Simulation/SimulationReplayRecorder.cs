@@ -82,7 +82,7 @@ namespace DLS.Simulation
 
 			List<ChipState> states = new();
 			CaptureRecursive(root, states);
-			return new SimulationStateSnapshot(JangsEngine.SimulationFrame, states.ToArray());
+			return new SimulationStateSnapshot(SandwiredEngine.SimulationFrame, states.ToArray());
 		}
 
 		static void CaptureRecursive(SimChip chip, List<ChipState> states)
@@ -244,7 +244,7 @@ namespace DLS.Simulation
 
 				if (initialState == null)
 				{
-					JangsEngine.MaterializeStateForSnapshot(root);
+					SandwiredEngine.MaterializeStateForSnapshot(root);
 					initialState = SimulationStateSnapshot.Capture(root);
 				}
 
@@ -313,13 +313,13 @@ namespace DLS.Simulation
 
 			try
 			{
-				JangsEngine.PrepareForSnapshotRestore(root);
+				SandwiredEngine.PrepareForSnapshotRestore(root);
 				if (!recording.InitialState.Restore(root, out string restoreFailure))
 				{
 					return new SimulationReplayResult(false, 0, -1, restoreFailure);
 				}
 
-				JangsEngine.RestoreSimulationFrame(recording.StartFrame);
+				SandwiredEngine.RestoreSimulationFrame(recording.StartFrame);
 
 				for (int frameIndex = 0; frameIndex < replayCount; frameIndex++)
 				{
@@ -335,7 +335,7 @@ namespace DLS.Simulation
 					}
 
 					SimKeyboardHelper.SetReplayInputState(frame.HeldKeys);
-					JangsEngine.RunStep(root, inputPins, audioState);
+					SandwiredEngine.RunStep(root, inputPins, audioState);
 
 					uint[] expected = frame.ExpectedRootOutputs ?? Array.Empty<uint>();
 					if (expected.Length != root.OutputPins.Length)

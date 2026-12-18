@@ -66,7 +66,7 @@ namespace DLS.Graphics
 			table = TruthTableGenerator.Generate(description, project.chipLibrary);
 			if (!table.Supported)
 			{
-				SetStatus("No truth table: " + table.UnsupportedReason, JangsUI.SecondaryText);
+				SetStatus("No truth table: " + table.UnsupportedReason, SandwiredUI.SecondaryText);
 				return;
 			}
 
@@ -81,7 +81,7 @@ namespace DLS.Graphics
 
 			// Re-check recorded tests immediately so a broken chip is visible on open.
 			if (suite != null) RunTests();
-			else SetStatus("No test yet. RECORD TEST saves this table as expected.", JangsUI.SecondaryText);
+			else SetStatus("No test yet. RECORD TEST saves this table as expected.", SandwiredUI.SecondaryText);
 		}
 
 		public static void DrawMenu()
@@ -106,7 +106,7 @@ namespace DLS.Graphics
 			}
 			else
 			{
-				JangsUI.DrawSectionHeader(title, area.TopLeft, area.Width, true, rightText);
+				SandwiredUI.DrawSectionHeader(title, area.TopLeft, area.Width, true, rightText);
 				top = UI.PrevBounds.Bottom - 0.5f;
 			}
 
@@ -138,7 +138,7 @@ namespace DLS.Graphics
 				Vector2 centre = new(area.Centre.x, (top + bottom) / 2f);
 				UI.DrawText("NO TRUTH TABLE", theme.FontBold, theme.FontSizeRegular * 0.86f, centre + Vector2.up * 1.3f, Anchor.TextCentre, Color.white);
 				string reason = table == null ? "The chip was not found." : "Only chips whose outputs depend on their inputs alone have one.";
-				UI.DrawText(reason, theme.FontRegular, theme.FontSizeRegular * 0.68f, centre + Vector2.down * 1.1f, Anchor.TextCentre, JangsUI.SecondaryText);
+				UI.DrawText(reason, theme.FontRegular, theme.FontSizeRegular * 0.68f, centre + Vector2.down * 1.1f, Anchor.TextCentre, SandwiredUI.SecondaryText);
 			}
 
 			if (action == 0) RecordTests();
@@ -191,9 +191,9 @@ namespace DLS.Graphics
 		static void DrawHeaderRow(Vector2 topLeft, float width)
 		{
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
-			UI.DrawPanel(topLeft, new Vector2(width, RowHeight), JangsUI.Surface, Anchor.TopLeft);
+			UI.DrawPanel(topLeft, new Vector2(width, RowHeight), SandwiredUI.Surface, Anchor.TopLeft);
 			Bounds2D bounds = UI.PrevBounds;
-			DrawCells(bounds, table.InputNames, table.OutputNames, theme.FontBold, JangsUI.Accent);
+			DrawCells(bounds, table.InputNames, table.OutputNames, theme.FontBold, SandwiredUI.Accent);
 			UI.OverridePreviousBounds(bounds);
 		}
 
@@ -207,7 +207,7 @@ namespace DLS.Graphics
 			}
 
 			bool failed = failedRows.Contains(index);
-			Color bg = failed ? new Color(0.45f, 0.08f, 0.08f) : index % 2 == 0 ? JangsUI.SurfaceRaised : JangsUI.Surface;
+			Color bg = failed ? new Color(0.45f, 0.08f, 0.08f) : index % 2 == 0 ? SandwiredUI.SurfaceRaised : SandwiredUI.Surface;
 			UI.DrawPanel(topLeft, size, bg, Anchor.TopLeft);
 			Bounds2D bounds = UI.PrevBounds;
 
@@ -228,7 +228,7 @@ namespace DLS.Graphics
 			}
 
 			float dividerX = x + inputColumnsWidth + ColumnGap;
-			UI.DrawLine(new Vector2(dividerX, row.Bottom), new Vector2(dividerX, row.Top), 0.06f, JangsUI.Accent);
+			UI.DrawLine(new Vector2(dividerX, row.Bottom), new Vector2(dividerX, row.Top), 0.06f, SandwiredUI.Accent);
 
 			x = dividerX + ColumnGap;
 			float outputWidth = outputs.Length == 0 ? 0 : outputColumnsWidth / outputs.Length;
@@ -271,7 +271,7 @@ namespace DLS.Graphics
 				suite = recorded;
 				testResult = null;
 				failedRows.Clear();
-				SetStatus($"Test recorded ({table.RowCount} rows).", JangsUI.Accent);
+				SetStatus($"Test recorded ({table.RowCount} rows).", SandwiredUI.Accent);
 			}
 			catch (Exception e)
 			{

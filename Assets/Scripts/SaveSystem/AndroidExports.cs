@@ -5,12 +5,12 @@ using UnityEngine;
 namespace DLS.SaveSystem
 {
 	// Exports are written inside the app's own storage, which Android users cannot browse.
-	// On Android 10+ this copies an export into the shared Download/JANGS folder through
+	// On Android 10+ this copies an export into the shared Download/Sandwired folder through
 	// MediaStore (no storage permission needed) and can open the system share sheet for it.
 	// Elsewhere it does nothing and the export stays where it was written.
 	public static class AndroidExports
 	{
-		public const string FolderName = "Download/JANGS";
+		public const string FolderName = "Download/Sandwired";
 
 #if UNITY_ANDROID && !UNITY_EDITOR
 		static AndroidJavaObject lastUri;
@@ -42,7 +42,7 @@ namespace DLS.SaveSystem
 			}
 		}
 
-		// Returns true when the file was copied into Download/JANGS.
+		// Returns true when the file was copied into Download/Sandwired.
 		public static bool Publish(string sourcePath, string mimeType, out string error)
 		{
 			error = null;

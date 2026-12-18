@@ -37,6 +37,7 @@ TextScriptImporter:
 
 def guid(path):
     # the same file always gets the same id, so building again changes nothing
+    # (the salt is the game's earlier name: changing it would give every example new ids)
     rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
     return hashlib.md5(("jangs-example:" + rel).encode()).hexdigest()
 

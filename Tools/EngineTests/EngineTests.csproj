@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Builds JANGS's engine code (Description, Simulation, export, save system)
+    Builds Sandwired's engine code (Description, Simulation, export, save system)
     without Unity, against the small stubs in Stubs/, and runs the EditMode tests plus
     the engine benchmarks with plain NUnit. See README.md.
   -->

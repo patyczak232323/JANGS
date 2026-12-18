@@ -55,11 +55,11 @@ namespace DLS.Graphics
 			Draw.ID panelID = UI.ReservePanel();
 			using (UI.BeginBoundsScope(true))
 			{
-				JangsUI.DrawSectionHeader("BREAKPOINT  /  " + pinLabel, topLeft, width, true);
+				SandwiredUI.DrawSectionHeader("BREAKPOINT  /  " + pinLabel, topLeft, width, true);
 				Vector2 pos = UI.PrevBounds.BottomLeft + Vector2.down * 1.2f;
 
 				string current = simPin == null ? "This pin is not part of the running simulation." : existing == null ? "Pause the simulation when this pin:" : "Now: pause when " + existing.Describe();
-				JangsUI.DrawLabel(current, pos, false, 0.66f);
+				SandwiredUI.DrawLabel(current, pos, false, 0.66f);
 				pos += Vector2.down * 1.4f;
 
 				Vector2 size = new(width, buttonHeight);

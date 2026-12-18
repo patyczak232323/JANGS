@@ -17,7 +17,7 @@ namespace DLS.Tests
 		readonly List<ChipDescription> chips = new();
 
 		[TearDown]
-		public void TearDown() => JangsEngine.Reset();
+		public void TearDown() => SandwiredEngine.Reset();
 
 		ChipDescription Define(string name, string[] inputs, string[] outputs, Func<ChipBuilder, PinAddress[], PinAddress[]> body)
 		{

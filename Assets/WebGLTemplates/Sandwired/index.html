@@ -25,8 +25,8 @@
 <div class="overlay" id="loading">
 	<div class="box">
 		<svg id="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="96" height="96" aria-hidden="true"><path fill="#a8afc6" d="M16.5 66.5H22.5V72.5H16.5zM77.5 66.5H83.5V72.5H77.5zM27.5 16.5H33.5V22.5H27.5zM27.5 77.5H33.5V83.5H27.5zM16.5 53.5H22.5V59.5H16.5zM77.5 53.5H83.5V59.5H77.5zM40.5 16.5H46.5V22.5H40.5zM40.5 77.5H46.5V83.5H40.5zM16.5 40.5H22.5V46.5H16.5zM77.5 40.5H83.5V46.5H77.5zM53.5 16.5H59.5V22.5H53.5zM53.5 77.5H59.5V83.5H53.5zM16.5 27.5H22.5V33.5H16.5zM77.5 27.5H83.5V33.5H77.5zM66.5 16.5H72.5V22.5H66.5zM66.5 77.5H72.5V83.5H66.5z"/><path fill="#486ce9" d="M22.5 22.5H77.5V77.5H22.5z"/><path fill="#1e2132" d="M24.25 24.25H75.75V75.75H24.25z"/><circle cx="31" cy="31" r="2.25" fill="#4a4f68"/><path fill="#ffc400" d="M44 32H56V38H44zM38 38H44V44H38zM56 38H62V44H56zM38 44H44V50H38zM44 50H56V56H44zM56 56H62V62H56zM38 62H56V68H38z"/></svg>
-		<h1>JANGS</h1>
-		<p data-t="tagline">just a NAND gate simulator</p>
+		<h1>Sandwired</h1>
+		<p data-t="tagline">from sand to silicon, one gate at a time</p>
 		<div class="bar"><div id="progress"></div></div>
 		<p data-t="loading">Loading…</p>
 	</div>
@@ -34,7 +34,7 @@
 
 <div class="overlay" id="error" hidden>
 	<div class="box">
-		<p data-t="error">JANGS could not start. Your browser may not support WebGL 2, or ran out of memory. Try an up-to-date Chrome, Edge or Firefox.</p>
+		<p data-t="error">Sandwired could not start. Your browser may not support WebGL 2, or ran out of memory. Try an up-to-date Chrome, Edge or Firefox.</p>
 		<p id="error-detail" style="font-size: 0.85rem; word-break: break-word;"></p>
 	</div>
 </div>
@@ -52,9 +52,9 @@
 
 	if ((navigator.language || "").toLowerCase().indexOf("pl") === 0) {
 		var pl = {
-			tagline: "po prostu symulator bramek NAND",
+			tagline: "od piasku do krzemu, bramka po bramce",
 			loading: "Wczytywanie…",
-			error: "Nie udało się uruchomić JANGS. Twoja przeglądarka może nie obsługiwać WebGL 2 albo zabrakło jej pamięci. Spróbuj aktualnego Chrome'a, Edge'a lub Firefoksa."
+			error: "Nie udało się uruchomić Sandwired. Twoja przeglądarka może nie obsługiwać WebGL 2 albo zabrakło jej pamięci. Spróbuj aktualnego Chrome'a, Edge'a lub Firefoksa."
 		};
 		document.documentElement.lang = "pl";
 		document.querySelectorAll("[data-t]").forEach(function (el) { el.textContent = pl[el.getAttribute("data-t")]; });

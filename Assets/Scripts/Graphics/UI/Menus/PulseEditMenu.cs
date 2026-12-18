@@ -27,8 +27,8 @@ namespace DLS.Graphics
 			{
 				const float panelWidth = 22f;
 				Vector2 headerTopLeft = new(pos.x - panelWidth / 2f, pos.y + 3.2f);
-				JangsUI.DrawSectionHeader("PULSE SETTINGS", headerTopLeft, panelWidth, true);
-				JangsUI.DrawLabel("Pulse Width (ticks)", pos, true, 0.72f, JangsUI.SecondaryText, Anchor.TextCentre);
+				SandwiredUI.DrawSectionHeader("PULSE SETTINGS", headerTopLeft, panelWidth, true);
+				SandwiredUI.DrawLabel("Pulse Width (ticks)", pos, true, 0.72f, SandwiredUI.SecondaryText, Anchor.TextCentre);
 
 				InputFieldTheme inputFieldTheme = DrawSettings.ActiveUITheme.ChipNameInputField;
 				inputFieldTheme.fontSize = DrawSettings.ActiveUITheme.FontSizeRegular;

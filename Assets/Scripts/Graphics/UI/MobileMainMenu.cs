@@ -50,8 +50,8 @@ namespace DLS.Graphics
 
 		public static void Draw()
 		{
-			JangsEngine.UpdatePaused();
-			UI.DrawFullscreenPanel(JangsUI.Screen);
+			SandwiredEngine.UpdatePaused();
+			UI.DrawFullscreenPanel(SandwiredUI.Screen);
 
 			Rect safe = MobileUI.SafeRectUI;
 			DrawHeader(safe);
@@ -71,9 +71,9 @@ namespace DLS.Graphics
 		{
 			DrawSettings.UIThemeDLS theme = DrawSettings.ActiveUITheme;
 			Vector2 topLeft = new(safe.xMin, safe.yMax);
-			UI.DrawPanel(topLeft, new Vector2(safe.width, 6.4f), JangsUI.SurfaceRaised, Anchor.TopLeft);
+			UI.DrawPanel(topLeft, new Vector2(safe.width, 6.4f), SandwiredUI.SurfaceRaised, Anchor.TopLeft);
 			Bounds2D bar = UI.PrevBounds;
-			UI.DrawLine(bar.BottomLeft, bar.BottomRight, 0.08f, JangsUI.Accent);
+			UI.DrawLine(bar.BottomLeft, bar.BottomRight, 0.08f, SandwiredUI.Accent);
 
 			if (screen != ScreenKind.Home)
 			{
@@ -86,14 +86,17 @@ namespace DLS.Graphics
 
 			float titleX = screen == ScreenKind.Home ? bar.Left + 1.2f : bar.Left + 13.3f;
 			const float logoSize = 4.6f;
-			JangsLogo.Draw(new Vector2(titleX + logoSize / 2, bar.Centre.y), logoSize);
+			SandwiredLogo.Draw(new Vector2(titleX + logoSize / 2, bar.Centre.y), logoSize);
 			titleX += logoSize + 0.8f;
-			UI.DrawText("JANGS", FontType.Born2bSporty, 4.7f,
+			// The title is shrunk if needed to leave room for the update button on the right.
+			float titleRoom = bar.Right - titleX - (AppUpdater.Current == AppUpdater.State.Available ? 21.4f : 1.2f);
+			float titleSize = Mathf.Min(4.7f, 4.7f * titleRoom / UI.CalculateTextSize("SANDWIRED", 4.7f, FontType.Born2bSporty).x);
+			UI.DrawText("SANDWIRED", FontType.Born2bSporty, titleSize,
 				new Vector2(titleX, bar.Centre.y + 0.15f), Anchor.TextCentreLeft, Color.white);
 			if (screen == ScreenKind.Home && !MobileUI.Portrait)
 			{
 				UI.DrawText("DIGITAL LOGIC SIMULATOR", theme.FontBold, theme.FontSizeRegular * 0.8f,
-					new Vector2(UI.PrevBounds.Right + 2f, bar.Centre.y), Anchor.TextCentreLeft, JangsUI.SecondaryText);
+					new Vector2(UI.PrevBounds.Right + 2f, bar.Centre.y), Anchor.TextCentreLeft, SandwiredUI.SecondaryText);
 			}
 			if (AppUpdater.Current == AppUpdater.State.Available)
 			{
@@ -106,9 +109,9 @@ namespace DLS.Graphics
 			{
 				// While an update downloads and installs, show its progress instead of the version.
 				bool updating = AppUpdater.Current is AppUpdater.State.Downloading or AppUpdater.State.Installing or AppUpdater.State.Failed;
-				string text = updating ? AppUpdater.StatusText : $"ANDROID  •  v{Main.JangsVersion}";
+				string text = updating ? AppUpdater.StatusText : $"ANDROID  •  v{Main.SandwiredVersion}";
 				UI.DrawText(text, theme.FontRegular, theme.FontSizeRegular * 0.68f,
-					bar.CentreRight + Vector2.left * 1.1f, Anchor.TextCentreRight, updating ? Color.white : JangsUI.SecondaryText);
+					bar.CentreRight + Vector2.left * 1.1f, Anchor.TextCentreRight, updating ? Color.white : SandwiredUI.SecondaryText);
 			}
 		}
 
@@ -373,7 +376,7 @@ namespace DLS.Graphics
 					: "Use up to 20 characters.";
 			UI.DrawText(helper, theme.FontRegular, theme.FontSizeRegular * 0.68f,
 				buttonPos + Vector2.down * 6.2f, Anchor.TextCentreLeft,
-				(conflict || sameExactName) ? Color.yellow : JangsUI.SecondaryText);
+				(conflict || sameExactName) ? Color.yellow : SandwiredUI.SecondaryText);
 
 			DrawStatus(safe, theme);
 		}
@@ -435,7 +438,7 @@ namespace DLS.Graphics
 
 			y -= 1.5f;
 			UI.DrawText("SCREEN", theme.FontBold, theme.FontSizeRegular * 0.72f,
-				new Vector2(x, y), Anchor.TextCentreLeft, JangsUI.SecondaryText);
+				new Vector2(x, y), Anchor.TextCentreLeft, SandwiredUI.SecondaryText);
 			y -= 1.6f;
 			(string label, MobileUI.Orientation value)[] orientations =
 			{
@@ -453,7 +456,7 @@ namespace DLS.Graphics
 
 			y -= h + 2.6f;
 			UI.DrawText("FRAME RATE", theme.FontBold, theme.FontSizeRegular * 0.72f,
-				new Vector2(x, y), Anchor.TextCentreLeft, JangsUI.SecondaryText);
+				new Vector2(x, y), Anchor.TextCentreLeft, SandwiredUI.SecondaryText);
 			y -= 1.6f;
 
 			int[] rates = { 60, 90, 120 };
@@ -467,7 +470,7 @@ namespace DLS.Graphics
 
 			y -= h + 2.6f;
 			UI.DrawText("UPDATES", theme.FontBold, theme.FontSizeRegular * 0.72f,
-				new Vector2(x, y), Anchor.TextCentreLeft, JangsUI.SecondaryText);
+				new Vector2(x, y), Anchor.TextCentreLeft, SandwiredUI.SecondaryText);
 			y -= 1.6f;
 			float half = (width - gap) / 2f;
 			bool checkAtStart = !Main.ActiveAppSettings.DisableUpdateCheck;
@@ -496,7 +499,7 @@ namespace DLS.Graphics
 			if (y - 2f - lines.Length * 2.2f < safe.yMin) return;
 
 			UI.DrawText("TOUCH", theme.FontBold, theme.FontSizeRegular * 0.72f,
-				new Vector2(x, y), Anchor.TextCentreLeft, JangsUI.SecondaryText);
+				new Vector2(x, y), Anchor.TextCentreLeft, SandwiredUI.SecondaryText);
 			y -= 2f;
 			foreach (string line in lines)
 			{
@@ -514,17 +517,17 @@ namespace DLS.Graphics
 			UI.DrawText("Independent digital logic simulator", theme.FontRegular, theme.FontSizeRegular,
 				new Vector2(safe.center.x, y), Anchor.Centre, Color.white);
 			y -= 4f;
-			UI.DrawText($"Version {Main.JangsVersion} ({Main.JangsLastUpdatedString})",
+			UI.DrawText($"Version {Main.SandwiredVersion} ({Main.SandwiredLastUpdatedString})",
 				theme.FontRegular, theme.FontSizeRegular * 0.78f,
-				new Vector2(safe.center.x, y), Anchor.Centre, JangsUI.SecondaryText);
+				new Vector2(safe.center.x, y), Anchor.Centre, SandwiredUI.SecondaryText);
 			y -= 4f;
 			UI.DrawText("Build logic chips from NAND gates up, then use them inside bigger chips.",
 				theme.FontRegular, theme.FontSizeRegular * 0.78f,
-				new Vector2(safe.center.x, y), Anchor.Centre, JangsUI.SecondaryText);
+				new Vector2(safe.center.x, y), Anchor.Centre, SandwiredUI.SecondaryText);
 			y -= 3f;
 			UI.DrawText("Based on Digital Logic Sim by Sebastian Lague.",
 				theme.FontRegular, theme.FontSizeRegular * 0.78f,
-				new Vector2(safe.center.x, y), Anchor.Centre, JangsUI.SecondaryText);
+				new Vector2(safe.center.x, y), Anchor.Centre, SandwiredUI.SecondaryText);
 
 			if (!AppUpdater.Supported) return;
 			y -= 6f;
@@ -539,8 +542,8 @@ namespace DLS.Graphics
 			if (AppUpdater.Current == AppUpdater.State.Available && AppUpdater.Platform == UpdatePlatform.Android)
 			{
 				y -= 5f;
-				UI.DrawText("JANGS downloads and installs the update, then closes. The first time, Android asks to allow installs from JANGS.",
-					theme.FontRegular, theme.FontSizeRegular * 0.62f, new Vector2(safe.center.x, y), Anchor.Centre, JangsUI.SecondaryText);
+				UI.DrawText("Sandwired downloads and installs the update, then closes. The first time, Android asks to allow installs from Sandwired.",
+					theme.FontRegular, theme.FontSizeRegular * 0.62f, new Vector2(safe.center.x, y), Anchor.Centre, SandwiredUI.SecondaryText);
 			}
 		}
 

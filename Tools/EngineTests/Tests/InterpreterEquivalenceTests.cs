@@ -30,7 +30,7 @@ namespace DLS.Tests
 		public void TearDown()
 		{
 			UseInterpreter(EngineSetup.InterpreterForced);
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 		}
 
 		static void UseInterpreter(bool interpret)
@@ -67,7 +67,7 @@ namespace DLS.Tests
 			foreach (ChipDescription chip in chips)
 			{
 				if (chip.ChipType != ChipType.Custom || (chip.Displays?.Length ?? 0) > 0) continue;
-				result.Add(JangsEngine.BuildChip(chip, library));
+				result.Add(SandwiredEngine.BuildChip(chip, library));
 			}
 
 			return (result, library);
@@ -117,7 +117,7 @@ namespace DLS.Tests
 			ChipLibrary library = TestLibrary.Create();
 			ChipDescription description = EveryPrimitiveChip(library, false);
 			library.NotifyChipSaved(description, false);
-			SimChip root = JangsEngine.BuildChip(description, library);
+			SimChip root = SandwiredEngine.BuildChip(description, library);
 			Random random = new(91011);
 
 			CompiledCombinationalProgram native = CombinationalJitCompiler.TryCompileStandalone(root, description.Name);
@@ -323,7 +323,7 @@ namespace DLS.Tests
 			library.NotifyChipSaved(description, false);
 
 			CompiledFeedbackProgram program = FeedbackJitCompiler.TryCompileStandalone(
-				JangsEngine.BuildChip(description, library), description.Name);
+				SandwiredEngine.BuildChip(description, library), description.Name);
 			Assert.IsNotNull(program.Lanes, "the copies should share words");
 			Assert.IsTrue(CompareExecutors(description, library, new Random(5), expectNonConvergence: rings && !crossed));
 		}
@@ -340,11 +340,11 @@ namespace DLS.Tests
 		static bool CompareExecutors(ChipDescription description, ChipLibrary library, Random random, bool expectNonConvergence = false)
 		{
 			// Each executor gets its own chip tree, built from the same description.
-			SimChip sweepRoot = JangsEngine.BuildChip(description, library);
+			SimChip sweepRoot = SandwiredEngine.BuildChip(description, library);
 			CompiledFeedbackProgram program = FeedbackJitCompiler.TryCompileStandalone(sweepRoot, description.Name);
 			if (program == null) return false;
 
-			SimChip settleRoot = JangsEngine.BuildChip(description, library);
+			SimChip settleRoot = SandwiredEngine.BuildChip(description, library);
 			CompiledFeedbackExecutor fullSweeps = program.CreateExecutor(sweepRoot, fullSweeps: true);
 			CompiledFeedbackExecutor settling = program.CreateExecutor(settleRoot);
 			fullSweeps.SynchronizeFromChipTree();

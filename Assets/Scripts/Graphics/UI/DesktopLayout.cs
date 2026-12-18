@@ -171,10 +171,10 @@ namespace DLS.Graphics
 		public static bool PanelButton(string label, bool shown, Vector2 topLeft, Vector2 size, bool enabled = true)
 		{
 			ButtonTheme theme = shown ? Neutral : Quiet;
-			if (!shown) theme.textCols.normal = JangsUI.DimText;
+			if (!shown) theme.textCols.normal = SandwiredUI.DimText;
 			bool pressed = Button(label, theme, topLeft, size, enabled);
 			Bounds2D bounds = UI.PrevBounds;
-			if (shown) UI.DrawRoundedPanel(bounds.CentreBottom + Vector2.up * 0.12f, new Vector2(size.x - 1.2f, 0.16f), JangsUI.Gold, Anchor.Centre, 0.08f);
+			if (shown) UI.DrawRoundedPanel(bounds.CentreBottom + Vector2.up * 0.12f, new Vector2(size.x - 1.2f, 0.16f), SandwiredUI.Gold, Anchor.Centre, 0.08f);
 			UI.OverridePreviousBounds(bounds);
 			return pressed;
 		}
@@ -277,7 +277,7 @@ namespace DLS.Graphics
 
 			Bounds2D card = MobileTheme.Card(new Vector2(left, top), new Vector2(width, height), Anchor.TopLeft);
 			Text(hintText, card.CentreLeft + Vector2.right * padX, scale, Color.white);
-			if (hasShortcut) Text(hintShortcut, card.CentreRight + Vector2.left * padX, scale, JangsUI.DimText, Anchor.TextCentreRight);
+			if (hasShortcut) Text(hintShortcut, card.CentreRight + Vector2.left * padX, scale, SandwiredUI.DimText, Anchor.TextCentreRight);
 		}
 
 		public static void Outline(Bounds2D bounds, Color col, float width = 0.06f)

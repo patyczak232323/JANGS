@@ -3,11 +3,11 @@ using System.IO;
 using System.Xml;
 using UnityEditor.Android;
 
-// Adds the permissions the in-app updater needs (Assets/Plugins/Android/JangsApkInstaller.java)
+// Adds the permissions the in-app updater needs (Assets/Plugins/Android/SandwiredApkInstaller.java)
 // to the generated Android manifest:
-// - REQUEST_INSTALL_PACKAGES lets JANGS install the APK it downloaded (Android asks the user
-//   once to allow installs from JANGS).
-// - UPDATE_PACKAGES_WITHOUT_USER_ACTION lets Android 12+ install JANGS's own updates without
+// - REQUEST_INSTALL_PACKAGES lets Sandwired install the APK it downloaded (Android asks the user
+//   once to allow installs from Sandwired).
+// - UPDATE_PACKAGES_WITHOUT_USER_ACTION lets Android 12+ install Sandwired's own updates without
 //   showing the "Update this app?" dialog each time.
 public class AndroidUpdatePermissions : IPostGenerateGradleAndroidProject
 {

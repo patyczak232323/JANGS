@@ -13,11 +13,11 @@ namespace DLS.Game.Updates
 		Other
 	}
 
-	// The latest JANGS release on GitHub, read from the releases API
+	// The latest Sandwired release on GitHub, read from the releases API
 	// (https://api.github.com/repos/<owner>/<repo>/releases/latest).
 	public sealed class ReleaseInfo
 	{
-		public const string Repository = "patyczak232323/JANGS";
+		public const string Repository = "patyczak232323/Sandwired";
 		public const string LatestReleaseApiUrl = "https://api.github.com/repos/" + Repository + "/releases/latest";
 		public const string ReleasesPageUrl = "https://github.com/" + Repository + "/releases/latest";
 
@@ -30,14 +30,23 @@ namespace DLS.Game.Updates
 		// assets ("sha256:<hex>"). Releases published before GitHub added it have none.
 		public readonly Dictionary<string, string> Sha256 = new(StringComparer.Ordinal);
 
+		// The game was called JANGS up to 1.1.0. Each release also carries copies of its files
+		// under that name, with the desktop player still called JANGS, so that installs of
+		// JANGS (which look for those names) update in place, and keep doing so afterwards.
+		public const string LegacyName = "JANGS";
+
 		// File names of the release assets, as published by .github/workflows/release.yml.
-		public static string AssetName(UpdatePlatform platform) => platform switch
+		public static string AssetName(UpdatePlatform platform, bool legacyInstall = false)
 		{
-			UpdatePlatform.Windows => "JANGS-Windows-x64.zip",
-			UpdatePlatform.Linux => "JANGS-Linux-x86_64.zip",
-			UpdatePlatform.Android => "JANGS-Android-arm64.apk",
-			_ => null
-		};
+			string name = legacyInstall ? LegacyName : "Sandwired";
+			return platform switch
+			{
+				UpdatePlatform.Windows => name + "-Windows-x64.zip",
+				UpdatePlatform.Linux => name + "-Linux-x86_64.zip",
+				UpdatePlatform.Android => "Sandwired-Android-arm64.apk",
+				_ => null
+			};
+		}
 
 		public static ReleaseInfo Parse(string json)
 		{
@@ -67,20 +76,20 @@ namespace DLS.Game.Updates
 			return release;
 		}
 
-		public bool TryGetAsset(UpdatePlatform platform, out string url, out long size)
+		public bool TryGetAsset(UpdatePlatform platform, out string url, out long size, bool legacyInstall = false)
 		{
 			url = null;
 			size = 0;
-			string name = AssetName(platform);
+			string name = AssetName(platform, legacyInstall);
 			if (name == null || !Assets.TryGetValue(name, out (string url, long size) asset)) return false;
 			(url, size) = asset;
 			return true;
 		}
 
-		public bool TryGetSha256(UpdatePlatform platform, out string sha256)
+		public bool TryGetSha256(UpdatePlatform platform, out string sha256, bool legacyInstall = false)
 		{
 			sha256 = null;
-			string name = AssetName(platform);
+			string name = AssetName(platform, legacyInstall);
 			return name != null && Sha256.TryGetValue(name, out sha256);
 		}
 

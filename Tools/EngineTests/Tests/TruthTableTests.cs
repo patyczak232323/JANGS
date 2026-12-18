@@ -20,7 +20,7 @@ namespace DLS.Tests
 		[TearDown]
 		public void TearDown()
 		{
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 			if (projectName != null)
 			{
 				string path = SavePaths.GetProjectPath(projectName);
@@ -132,7 +132,7 @@ namespace DLS.Tests
 		[Test]
 		public void TestsSurviveSaveRenameAndDelete()
 		{
-			projectName = "JangsTruthTableTest_" + Guid.NewGuid().ToString("N");
+			projectName = "SandwiredTruthTableTest_" + Guid.NewGuid().ToString("N");
 			ChipDescription chip = Load("TableHalfAdder");
 			ChipTestSuite suite = TruthTableGenerator.RecordTests(TruthTableGenerator.Generate(chip, library), "HalfAdder");
 

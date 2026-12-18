@@ -199,7 +199,7 @@ namespace DLS.Graphics
 		static void DrawHeader(Rect panel)
 		{
 			float centreY = panel.yMax - HeaderHeight / 2;
-			DesktopTheme.Text("PARTS", new Vector2(panel.xMin + 0.9f, centreY), 0.46f, JangsUI.SecondaryText, Anchor.TextCentreLeft, true);
+			DesktopTheme.Text("PARTS", new Vector2(panel.xMin + 0.9f, centreY), 0.46f, SandwiredUI.SecondaryText, Anchor.TextCentreLeft, true);
 
 			// At the right end, an arrow that slides the panel away to the left edge.
 			Vector2 hideSize = new(1.9f, 1.9f);
@@ -253,7 +253,7 @@ namespace DLS.Graphics
 
 			Bounds2D bounds = UI.PrevBounds;
 			Vector2 c = new(right - width / 2 + 0.05f * tabHover, centreY);
-			Color arrowCol = hover ? Color.white : JangsUI.SecondaryText;
+			Color arrowCol = hover ? Color.white : SandwiredUI.SecondaryText;
 			const float t = 0.12f;
 			UI.DrawLine(new Vector2(c.x - 0.18f, c.y + 0.42f), new Vector2(c.x + 0.2f, c.y), t, arrowCol);
 			UI.DrawLine(new Vector2(c.x + 0.2f, c.y), new Vector2(c.x - 0.18f, c.y - 0.42f), t, arrowCol);
@@ -700,7 +700,7 @@ namespace DLS.Graphics
 			// A hint that the list continues below.
 			if (contentHeight - scroll > list.height + 0.1f)
 			{
-				UI.DrawPanel(new Vector2(list.center.x, list.yMin - 0.1f), new Vector2(list.width, 0.18f), JangsUI.Accent * 0.8f, Anchor.CentreTop); // under the list, not over its last row
+				UI.DrawPanel(new Vector2(list.center.x, list.yMin - 0.1f), new Vector2(list.width, 0.18f), SandwiredUI.Accent * 0.8f, Anchor.CentreTop); // under the list, not over its last row
 			}
 		}
 
@@ -728,7 +728,7 @@ namespace DLS.Graphics
 		{
 			if (!markerShown) return;
 
-			Color col = JangsUI.Accent;
+			Color col = SandwiredUI.Accent;
 			Rect list = markerList;
 			if (drop.OnHeader)
 			{
@@ -771,11 +771,11 @@ namespace DLS.Graphics
 			Vector2 Arrow(Vector2 point) => arrowCentre + new Vector2(
 				point.x * Mathf.Cos(turn) - point.y * Mathf.Sin(turn),
 				point.x * Mathf.Sin(turn) + point.y * Mathf.Cos(turn));
-			UI.DrawTriangle(Arrow(new Vector2(-s, s * 0.6f)), Arrow(new Vector2(s, s * 0.6f)), Arrow(new Vector2(0, -s * 0.7f)), JangsUI.SecondaryText);
+			UI.DrawTriangle(Arrow(new Vector2(-s, s * 0.6f)), Arrow(new Vector2(s, s * 0.6f)), Arrow(new Vector2(0, -s * 0.7f)), SandwiredUI.SecondaryText);
 
 			string name = row.Name == MyChipsSection ? "MY CHIPS" : row.Name;
 			DesktopTheme.Text(DesktopTheme.Fit(name, width - 4f, 0.46f, true), bounds.CentreLeft + Vector2.right * 1.5f, 0.46f, Color.white, Anchor.TextCentreLeft, true);
-			DesktopTheme.Text(row.Count.ToString(), bounds.CentreRight + Vector2.left * 0.5f, 0.42f, JangsUI.DimText, Anchor.TextCentreRight);
+			DesktopTheme.Text(row.Count.ToString(), bounds.CentreRight + Vector2.left * 0.5f, 0.42f, SandwiredUI.DimText, Anchor.TextCentreRight);
 		}
 
 		// lifted: the chip being dragged, drawn faded where it was taken from.
@@ -787,10 +787,10 @@ namespace DLS.Graphics
 			if (hovered) infoChip = name;
 
 			Color bg = lifted ? Color.Lerp(MobileTheme.CardCol, MobileTheme.PanelCol, 0.65f)
-				: armed ? JangsUI.Accent : pressed ? ColHelper.MakeCol255(64, 71, 90) : hovered && canAdd ? ColHelper.MakeCol255(50, 56, 71) : MobileTheme.CardCol;
+				: armed ? SandwiredUI.Accent : pressed ? ColHelper.MakeCol255(64, 71, 90) : hovered && canAdd ? ColHelper.MakeCol255(50, 56, 71) : MobileTheme.CardCol;
 			UI.DrawRoundedPanel(topLeft, new Vector2(width, RowHeight), bg, Anchor.TopLeft);
 			Bounds2D card = UI.PrevBounds;
-			DrawChipFace(project, name, card, canAdd && !lifted, lifted ? JangsUI.DimText : canAdd ? Color.white : JangsUI.DimText);
+			DrawChipFace(project, name, card, canAdd && !lifted, lifted ? SandwiredUI.DimText : canAdd ? Color.white : SandwiredUI.DimText);
 		}
 
 		// The chip's colour block and name inside a row.
@@ -826,7 +826,7 @@ namespace DLS.Graphics
 
 			// A soft shadow, then the row lifted off the list.
 			UI.DrawRoundedPanel(topLeft + new Vector2(0.18f, -0.22f), size, new Color(0, 0, 0, 0.35f), Anchor.TopLeft);
-			UI.DrawRoundedPanel(topLeft - Vector2.one * 0.06f + Vector2.up * 0.12f, size + Vector2.one * 0.12f, JangsUI.Accent, Anchor.TopLeft);
+			UI.DrawRoundedPanel(topLeft - Vector2.one * 0.06f + Vector2.up * 0.12f, size + Vector2.one * 0.12f, SandwiredUI.Accent, Anchor.TopLeft);
 			UI.DrawRoundedPanel(topLeft, size, ColHelper.MakeCol255(50, 56, 71), Anchor.TopLeft);
 			Bounds2D card = UI.PrevBounds;
 			DrawChipFace(project, pressedChip, card, true, Color.white);
@@ -834,7 +834,7 @@ namespace DLS.Graphics
 			if (!dragOverBar) PaintDropMarker();
 			else
 			{
-				DesktopTheme.Text("STARRED", card.CentreRight + Vector2.left * 0.5f, 0.4f, JangsUI.Gold, Anchor.TextCentreRight, true);
+				DesktopTheme.Text("STARRED", card.CentreRight + Vector2.left * 0.5f, 0.4f, SandwiredUI.Gold, Anchor.TextCentreRight, true);
 			}
 		}
 
@@ -850,7 +850,7 @@ namespace DLS.Graphics
 			if (name == null || !project.chipLibrary.TryGetChipDescription(name, out ChipDescription description))
 			{
 				string hint = UI.LineBreakByCharCount("Point at a part to see what it does. Drag it onto the board, or click it and then the board.", charsPerLine);
-				DesktopTheme.Text(hint.TrimEnd('\n'), new Vector2(left, top), 0.4f, JangsUI.DimText, Anchor.TopLeft);
+				DesktopTheme.Text(hint.TrimEnd('\n'), new Vector2(left, top), 0.4f, SandwiredUI.DimText, Anchor.TopLeft);
 				return;
 			}
 
@@ -859,7 +859,7 @@ namespace DLS.Graphics
 			string about = canAdd ? MobilePalette.Describe(project, name) : ChipDescription.NameMatch(name, project.ActiveDevChipName) ? "open now: it cannot go inside itself" : "uses the open chip, so it cannot go inside it";
 			string pins = $"{description.InputPins.Length} in, {description.OutputPins.Length} out";
 			string text = string.IsNullOrEmpty(about) ? pins : UI.LineBreakByCharCount(about, charsPerLine).TrimEnd('\n') + "\n" + pins;
-			DesktopTheme.Text(text, new Vector2(left, top - 0.95f), 0.4f, JangsUI.DimText, Anchor.TopLeft);
+			DesktopTheme.Text(text, new Vector2(left, top - 0.95f), 0.4f, SandwiredUI.DimText, Anchor.TopLeft);
 		}
 	}
 }

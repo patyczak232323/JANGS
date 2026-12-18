@@ -22,7 +22,7 @@ namespace DLS.Tests
 		public void TearDown()
 		{
 			SimKeyboardHelper.ClearReplayInputState();
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 		}
 
 		static string SnakeSource => File.ReadAllText(Path.Combine(SavedChips.ProjectFolder("Computer"), "Programs", "snake.txt"));
@@ -403,7 +403,7 @@ namespace DLS.Tests
 			{
 				(ChipLibrary library, List<ChipDescription> chips) = SavedChips.LoadProject("Computer");
 				Circuit = new TestCircuit(chips.Single(c => c.Name == "COMPUTER"), library);
-				JangsEngine.StepsPerClockTransition = 1;
+				SandwiredEngine.StepsPerClockTransition = 1;
 				Screen = BundledProjectTests.Find(Circuit.Root, ChipType.DisplayRGB64);
 				ScoreDigits = BundledProjectTests.FindAll(Circuit.Root, ChipType.SevenSegmentDisplay).ToArray();
 			}

@@ -1,5 +1,5 @@
 name: Feature request
-description: An idea that would make JANGS better.
+description: An idea that would make Sandwired better.
 labels: ["enhancement"]
 body:
   - type: textarea

@@ -199,7 +199,7 @@ namespace DLS.Graphics
 
 		static void DrawPanelHeader(string text, Vector2 topLeft, float width)
 		{
-			JangsUI.DrawSectionHeader(text, topLeft, width);
+			SandwiredUI.DrawSectionHeader(text, topLeft, width);
 		}
 
 		static void DrawStarredPanel(Vector2 topLeft, Vector2 size)

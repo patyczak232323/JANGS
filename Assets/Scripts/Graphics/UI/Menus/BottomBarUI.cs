@@ -189,8 +189,8 @@ namespace DLS.Graphics
 				// The same frame as the other menus: an accent line along the top.
 				Bounds2D uiBounds = UI.GetCurrentBoundsScope();
 				Bounds2D panelBounds = Bounds2D.Grow(uiBounds, buttonSpacing * 2);
-				UI.ModifyPanel(panelID, panelBounds, JangsUI.SurfaceRaised);
-				JangsUI.DrawFrame(panelBounds);
+				UI.ModifyPanel(panelID, panelBounds, SandwiredUI.SurfaceRaised);
+				SandwiredUI.DrawFrame(panelBounds);
 			}
 
 			// Close if clicked nothing or pressed esc
@@ -237,7 +237,7 @@ namespace DLS.Graphics
 			string target = SimulationSpeed.FormatTarget(project.targetTicksPerSecond, project.stepsPerClockTransition);
 			string text = project.simPaused ? "PAUSED" : $"{speedNow} Hz";
 			string detail = project.simPaused ? string.Empty : $"of {target}";
-			Color col = project.simPaused ? JangsUI.PausedText : JangsUI.RunningText;
+			Color col = project.simPaused ? SandwiredUI.PausedText : SandwiredUI.RunningText;
 
 			const float scale = 0.56f;
 			const float detailScale = 0.46f;
@@ -249,7 +249,7 @@ namespace DLS.Graphics
 
 			UI.DrawCircle(bounds.CentreLeft + Vector2.right * 1.2f, 0.32f, col);
 			DesktopTheme.Text(text, bounds.CentreLeft + Vector2.right * 2.2f, scale, Color.white, Anchor.TextCentreLeft, true);
-			if (detail.Length > 0) DesktopTheme.Text(detail, bounds.CentreRight + Vector2.left * 0.9f, detailScale, JangsUI.DimText, Anchor.TextCentreRight);
+			if (detail.Length > 0) DesktopTheme.Text(detail, bounds.CentreRight + Vector2.left * 0.9f, detailScale, SandwiredUI.DimText, Anchor.TextCentreRight);
 			UI.OverridePreviousBounds(bounds);
 			if (!inOtherMenu) DesktopTheme.Hint("Clock speed now, of the speed set", KeyboardShortcuts.GetBindingDisplayString(ShortcutAction.Preferences));
 			return topLeft.x;
@@ -297,7 +297,7 @@ namespace DLS.Graphics
 			// Starred chips and collections, after a label saying what the bar holds.
 			const string label = "STARRED";
 			const float labelScale = 0.42f;
-			DesktopTheme.Text(label, new Vector2(1f, barHeight / 2), labelScale, JangsUI.DimText, Anchor.TextCentreLeft, true);
+			DesktopTheme.Text(label, new Vector2(1f, barHeight / 2), labelScale, SandwiredUI.DimText, Anchor.TextCentreLeft, true);
 			float chipsLeft = 1f + DesktopTheme.TextWidth(label, labelScale, true) + 0.8f;
 			float statusLeft = DrawSimulationStatus(project, inOtherMenu) - buttonSpacing;
 			ButtonTheme buttonTheme = ChipTheme;
@@ -514,7 +514,7 @@ namespace DLS.Graphics
 			slidX[GapKey] = drawX;
 			UI.DrawRoundedPanel(new Vector2(rowLeft + drawX, padY), new Vector2(width, buttonHeight), ColHelper.Darken(DrawSettings.ActiveUITheme.StarredBarCol, 0.05f), Anchor.BottomLeft);
 			Bounds2D gap = UI.PrevBounds;
-			DesktopTheme.Outline(gap, JangsUI.Accent * 0.9f, 0.07f);
+			DesktopTheme.Outline(gap, SandwiredUI.Accent * 0.9f, 0.07f);
 		}
 
 
@@ -522,8 +522,8 @@ namespace DLS.Graphics
 		static void PaintPopupLine()
 		{
 			if (float.IsNaN(popupLineY)) return;
-			UI.DrawRoundedPanel(new Vector2(popupLineLeft, popupLineY), new Vector2(popupLineWidth, 0.14f), JangsUI.Accent, Anchor.CentreLeft, 0.07f);
-			UI.DrawCircle(new Vector2(popupLineLeft, popupLineY), 0.2f, JangsUI.Accent);
+			UI.DrawRoundedPanel(new Vector2(popupLineLeft, popupLineY), new Vector2(popupLineWidth, 0.14f), SandwiredUI.Accent, Anchor.CentreLeft, 0.07f);
+			UI.DrawCircle(new Vector2(popupLineLeft, popupLineY), 0.2f, SandwiredUI.Accent);
 		}
 
 		static void DrawCollectionsPopup()
@@ -935,7 +935,7 @@ namespace DLS.Graphics
 			Vector2 size = new(dragWidth, buttonHeight);
 
 			UI.DrawRoundedPanel(bottomLeft + new Vector2(0.15f, -0.2f), size, new Color(0, 0, 0, 0.35f), Anchor.BottomLeft);
-			UI.DrawRoundedPanel(bottomLeft - Vector2.one * 0.07f, size + Vector2.one * 0.14f, JangsUI.Accent, Anchor.BottomLeft);
+			UI.DrawRoundedPanel(bottomLeft - Vector2.one * 0.07f, size + Vector2.one * 0.14f, SandwiredUI.Accent, Anchor.BottomLeft);
 			UI.DrawRoundedPanel(bottomLeft, size, theme.buttonCols.hover, Anchor.BottomLeft);
 			Bounds2D bounds = UI.PrevBounds;
 			string text = dragIsCollection ? dragLabel : dragName;
@@ -946,7 +946,7 @@ namespace DLS.Graphics
 			// Over a collection: where it goes.
 			if (chipDragDropTarget != null)
 			{
-				DesktopTheme.Text("\u2192 " + chipDragDropTarget.Name, bounds.CentreTop + Vector2.up * 0.75f, 0.42f, JangsUI.Gold, Anchor.TextCentre, true);
+				DesktopTheme.Text("\u2192 " + chipDragDropTarget.Name, bounds.CentreTop + Vector2.up * 0.75f, 0.42f, SandwiredUI.Gold, Anchor.TextCentre, true);
 			}
 		}
 

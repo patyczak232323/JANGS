@@ -14,7 +14,7 @@ namespace DLS.Tests
 	public class BasicsExampleTests
 	{
 		[TearDown]
-		public void TearDown() => JangsEngine.Reset();
+		public void TearDown() => SandwiredEngine.Reset();
 
 		static TestCircuit Circuit(string project, string chip)
 		{
@@ -169,7 +169,7 @@ namespace DLS.Tests
 			Assert.AreEqual(21u, c.Get("X + Y"));
 
 			// the counter runs on the CLOCK chip: one tick every two steps
-			JangsEngine.StepsPerClockTransition = 1;
+			SandwiredEngine.StepsPerClockTransition = 1;
 			SimChip display = BundledProjectTests.Find(c.Root, ChipType.SevenSegmentDisplay);
 			c.Set("RESET", 1); c.Step(4); c.Set("RESET", 0);
 			c.Set("COUNT", 1);
@@ -189,7 +189,7 @@ namespace DLS.Tests
 		{
 			(ChipLibrary library, List<ChipDescription> chips) = SavedChips.LoadProject("Clock");
 			TestCircuit c = new(chips.Single(ch => ch.Name == "DIGITAL CLOCK"), library);
-			JangsEngine.StepsPerClockTransition = 1;
+			SandwiredEngine.StepsPerClockTransition = 1;
 			SimChip[] digits = BundledProjectTests.FindAll(c.Root, ChipType.SevenSegmentDisplay).ToArray();
 
 			c.Step(4);
@@ -205,7 +205,7 @@ namespace DLS.Tests
 		{
 			(ChipLibrary library, List<ChipDescription> chips) = SavedChips.LoadProject("Clock");
 			TestCircuit c = new(chips.Single(ch => ch.Name == "DIGITAL CLOCK"), library);
-			JangsEngine.StepsPerClockTransition = 1;
+			SandwiredEngine.StepsPerClockTransition = 1;
 			SimChip[] digits = BundledProjectTests.FindAll(c.Root, ChipType.SevenSegmentDisplay).ToArray();
 			Assert.AreEqual(6, digits.Length);
 

@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace DLS.Tests
 {
-	// Drives a chip through the public JangsEngine boundary exactly like the editor:
+	// Drives a chip through the public SandwiredEngine boundary exactly like the editor:
 	// dev input pins feed the root SimChip and root output pins are read back after each step.
 	public sealed class TestCircuit
 	{
@@ -21,15 +21,15 @@ namespace DLS.Tests
 		public TestCircuit(ChipDescription description, ChipLibrary library, Action<SimChip> prepare = null)
 		{
 			Description = description;
-			JangsEngine.Reset();
-			JangsEngine.StepsPerClockTransition = 0;
-			Root = JangsEngine.BuildChip(description, library);
+			SandwiredEngine.Reset();
+			SandwiredEngine.StepsPerClockTransition = 0;
+			Root = SandwiredEngine.BuildChip(description, library);
 			prepare?.Invoke(Root);
 			inputs = description.InputPins.Select(p => new DevPinInstance(p, true)).ToArray();
-			JangsEngine.EnsureInitialized(Root, inputs, null);
+			SandwiredEngine.EnsureInitialized(Root, inputs, null);
 		}
 
-		public JangsEngine.DiagnosticsSnapshot Diagnostics => JangsEngine.Diagnostics;
+		public SandwiredEngine.DiagnosticsSnapshot Diagnostics => SandwiredEngine.Diagnostics;
 
 		public void Set(string inputName, uint value)
 		{
@@ -58,8 +58,8 @@ namespace DLS.Tests
 		{
 			for (int i = 0; i < count; i++)
 			{
-				JangsEngine.RunStep(Root, inputs, null);
-				JangsEngine.DiagnosticsSnapshot d = JangsEngine.Diagnostics;
+				SandwiredEngine.RunStep(Root, inputs, null);
+				SandwiredEngine.DiagnosticsSnapshot d = SandwiredEngine.Diagnostics;
 				TotalSteps++;
 				TotalGateEvaluations += d.GateEvaluations;
 				TotalSignalPropagations += d.SignalPropagations;

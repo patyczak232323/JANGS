@@ -82,14 +82,14 @@ namespace DLS.Graphics
 
 			using (UI.BeginBoundsScope(true))
 			{
-				Bounds2D header = JangsUI.DrawSectionHeader("KEYBOARD SHORTCUTS", topLeft, Width, true);
+				Bounds2D header = SandwiredUI.DrawSectionHeader("KEYBOARD SHORTCUTS", topLeft, Width, true);
 				float top = header.Bottom - 0.8f;
 
 				float leftBottom = DrawColumn(leftColumn, new Vector2(topLeft.x, top), columnWidth);
 				float rightBottom = DrawColumn(rightColumn, new Vector2(topLeft.x + columnWidth + ColumnGap, top), columnWidth);
 				float bottom = Mathf.Min(leftBottom, rightBottom) - 0.6f;
 
-				DesktopTheme.Text("Change any shortcut in SETTINGS, under SHORTCUTS.", new Vector2(topLeft.x, bottom - 1f), 0.44f, JangsUI.DimText);
+				DesktopTheme.Text("Change any shortcut in SETTINGS, under SHORTCUTS.", new Vector2(topLeft.x, bottom - 1f), 0.44f, SandwiredUI.DimText);
 				Vector2 closeSize = new(10f, 2.4f);
 				close = DesktopTheme.Button("CLOSE", DesktopTheme.Neutral, new Vector2(topLeft.x + Width - closeSize.x, bottom), closeSize);
 
@@ -111,7 +111,7 @@ namespace DLS.Graphics
 			float y = topLeft.y;
 			foreach ((string title, (ShortcutAction? action, string label, string fixedKeys)[] rows) in groups)
 			{
-				DesktopTheme.Text(title, new Vector2(topLeft.x, y - RowHeight / 2), 0.44f, JangsUI.Accent, Anchor.TextCentreLeft, true);
+				DesktopTheme.Text(title, new Vector2(topLeft.x, y - RowHeight / 2), 0.44f, SandwiredUI.Accent, Anchor.TextCentreLeft, true);
 				y -= RowHeight + 0.15f;
 
 				foreach ((ShortcutAction? action, string label, string fixedKeys) in rows)
@@ -143,7 +143,7 @@ namespace DLS.Graphics
 			const float scale = 0.42f;
 			float width = DesktopTheme.TextWidth(keys, scale) + 0.9f;
 			UI.DrawPanel(centreRight, new Vector2(width, 1.1f), MobileTheme.CardCol, Anchor.CentreRight);
-			DesktopTheme.Text(keys, centreRight + Vector2.left * 0.45f, scale, JangsUI.SecondaryText, Anchor.TextCentreRight);
+			DesktopTheme.Text(keys, centreRight + Vector2.left * 0.45f, scale, SandwiredUI.SecondaryText, Anchor.TextCentreRight);
 		}
 	}
 }

@@ -1,4 +1,4 @@
-"""Builds JANGS chip files from hand-made layouts.
+"""Builds Sandwired chip files from hand-made layouts.
 
 Every chip of the example projects is written in the examples/*.py files the way it would
 be drawn by hand: the parts are placed on the grid by the author (inputs on the left,

@@ -192,7 +192,7 @@ namespace DLS.Graphics
 
 		static void DrawSectionHeader(string text, Vector2 topLeft, float width, float height, DrawSettings.UIThemeDLS theme, bool major)
 		{
-			JangsUI.DrawSectionHeader(text, topLeft, width, height, major);
+			SandwiredUI.DrawSectionHeader(text, topLeft, width, height, major);
 		}
 
 		static void DrawFieldLabel(string text, Vector2 pos, DrawSettings.UIThemeDLS theme)

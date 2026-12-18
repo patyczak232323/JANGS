@@ -32,7 +32,7 @@ namespace DLS.Tests
 		{
 			program?.Dispose();
 			program = null;
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 		}
 
 		[Test]
@@ -112,7 +112,7 @@ namespace DLS.Tests
 		public void PortClosesWhenTheCircuitIsGone()
 		{
 			Connect();
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 			Assert.AreEqual("closed", PortHub.Describe(port));
 			program.ReceiveTimeout = 5000;
 			Assert.AreEqual(0, program.GetStream().Read(new byte[1], 0, 1), "the program is hung up on");
@@ -124,7 +124,7 @@ namespace DLS.Tests
 		[Test]
 		public void NumberInUseIsReported()
 		{
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 			TcpListener other = new(IPAddress.Loopback, port);
 			other.Start();
 			try
@@ -143,7 +143,7 @@ namespace DLS.Tests
 		[Test]
 		public void PortOpensOnceTheOtherProgramLetsGoOfTheNumber()
 		{
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 			int retry = PortHub.RetryMilliseconds;
 			PortHub.RetryMilliseconds = 20;
 			TcpListener other = new(IPAddress.Loopback, port);
@@ -167,7 +167,7 @@ namespace DLS.Tests
 		[Test]
 		public void TwoChipsOnOneNumberTakeEachByteOnce()
 		{
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 			c = new TestCircuit(TwoPortTester(port), TestLibrary.Create());
 			c.Step();
 			program = new TcpClient { ReceiveTimeout = 5000 };

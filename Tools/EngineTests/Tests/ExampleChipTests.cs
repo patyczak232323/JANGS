@@ -17,7 +17,7 @@ namespace DLS.Tests
 		public void SetUp() => library = TestLibrary.Create();
 
 		[TearDown]
-		public void TearDown() => JangsEngine.Reset();
+		public void TearDown() => SandwiredEngine.Reset();
 
 		ChipDescription Load(string fileName) => SavedChips.Load(fileName, library);
 

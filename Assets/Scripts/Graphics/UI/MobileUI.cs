@@ -25,10 +25,10 @@ namespace DLS.Graphics
 		const float BannerHeight = 4.6f;
 		const float ToolSize = 4.8f;
 
-		const string PrefTargetFps = "jangs.mobile.targetFps";
-		const string PrefGuideShown = "jangs.mobile.guideShown.v2";
-		const string PrefPaletteOpen = "jangs.mobile.paletteOpen";
-		const string PrefOrientation = "jangs.mobile.orientation";
+		const string PrefTargetFps = "sandwired.mobile.targetFps";
+		const string PrefGuideShown = "sandwired.mobile.guideShown.v2";
+		const string PrefPaletteOpen = "sandwired.mobile.paletteOpen";
+		const string PrefOrientation = "sandwired.mobile.orientation";
 
 		// Height of the header of screens opened from the editor (BACK and the screen's name).
 		public const float ScreenHeaderHeight = 6f;
@@ -167,22 +167,26 @@ namespace DLS.Graphics
 
 		public static void ApplyRuntimePreferences()
 		{
-			MigrateRewiredPreferences();
+			MigrateOldPreferences();
 			Application.targetFrameRate = TargetFrameRate;
 			ApplyOrientation();
 		}
 
-		// Settings saved before the rename from Rewired used "rewired." keys: carry them over once.
-		static void MigrateRewiredPreferences()
+		// Settings saved under the game's earlier names used "jangs." or "rewired." keys:
+		// carry them over once (the newer name wins).
+		static void MigrateOldPreferences()
 		{
 			bool changed = false;
 			foreach (string key in new[] { PrefTargetFps, PrefGuideShown, PrefPaletteOpen, PrefOrientation, MobileKeyPad.PrefOpen })
 			{
-				string oldKey = "rewired." + key.Substring("jangs.".Length);
-				if (!PlayerPrefs.HasKey(oldKey)) continue;
-				if (!PlayerPrefs.HasKey(key)) PlayerPrefs.SetInt(key, PlayerPrefs.GetInt(oldKey));
-				PlayerPrefs.DeleteKey(oldKey);
-				changed = true;
+				foreach (string oldPrefix in new[] { "jangs.", "rewired." })
+				{
+					string oldKey = oldPrefix + key.Substring("sandwired.".Length);
+					if (!PlayerPrefs.HasKey(oldKey)) continue;
+					if (!PlayerPrefs.HasKey(key)) PlayerPrefs.SetInt(key, PlayerPrefs.GetInt(oldKey));
+					PlayerPrefs.DeleteKey(oldKey);
+					changed = true;
+				}
 			}
 
 			if (changed) PlayerPrefs.Save();
@@ -324,7 +328,7 @@ namespace DLS.Graphics
 		}
 
 		// The background of full-screen tools, the same as the home screen's.
-		public static Color ScreenCol => JangsUI.Screen;
+		public static Color ScreenCol => SandwiredUI.Screen;
 
 		static bool HidesBoard(UIDrawer.MenuType menu) => menu is UIDrawer.MenuType.ChipSave or UIDrawer.MenuType.ChipLibrary or
 			UIDrawer.MenuType.Preferences or UIDrawer.MenuType.SimulationDiagnostics or
@@ -474,7 +478,7 @@ namespace DLS.Graphics
 			MobileTheme.Text(MobileTheme.Fit(subtitle, titleWidth, 0.58f), new Vector2(x + 0.8f, bar.Centre.y - 1.15f), 0.58f, MobileTheme.SecondaryTextCol);
 		}
 
-		static bool HasUnsavedChanges(Project project) => JangsUI.ActiveChipHasUnsavedChanges(project);
+		static bool HasUnsavedChanges(Project project) => SandwiredUI.ActiveChipHasUnsavedChanges(project);
 
 		// ---- Board: hints, view buttons, selection actions ----
 

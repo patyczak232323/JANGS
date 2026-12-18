@@ -37,7 +37,7 @@ namespace DLS.Graphics
 				Vector2 inputFieldSize = unpaddedSize + new Vector2(padX, 2.25f);
 				Vector2 pos = MenuHelper.PopupCentre(4);
 				Vector2 headerTopLeft = new(pos.x - inputFieldSize.x / 2f, pos.y + inputFieldSize.y / 2f + 3f);
-				JangsUI.DrawSectionHeader("CHIP LABEL", headerTopLeft, inputFieldSize.x, true);
+				SandwiredUI.DrawSectionHeader("CHIP LABEL", headerTopLeft, inputFieldSize.x, true);
 
 				// Draw input field
 				InputFieldState inputFieldState = UI.InputField(ID_NameField, inputTheme, pos, inputFieldSize, subChip.Label, Anchor.Centre, padX / 2, ValidateNameInput, true);

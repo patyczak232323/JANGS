@@ -15,7 +15,7 @@ namespace DLS.Graphics
 {
 	// Exports a chip as Verilog, as an SVG schematic, or the current view as a PNG.
 	// Files go to the project's "Exports" folder; Verilog is also copied to the clipboard.
-	// On Android a copy goes to Download/JANGS, where other apps can open it, and SHARE
+	// On Android a copy goes to Download/Sandwired, where other apps can open it, and SHARE
 	// sends it through the system share sheet.
 	public static class ExportMenu
 	{
@@ -45,7 +45,7 @@ namespace DLS.Graphics
 			}
 
 			string where = AndroidExports.CanPublish ? "Files are saved in " + AndroidExports.FolderName + "." : "Files are saved in the project's Exports folder.";
-			SetStatus(where, string.Empty, JangsUI.SecondaryText);
+			SetStatus(where, string.Empty, SandwiredUI.SecondaryText);
 		}
 
 		public static void DrawMenu()
@@ -75,7 +75,7 @@ namespace DLS.Graphics
 				}
 				else
 				{
-					JangsUI.DrawSectionHeader(title, topLeft, width, true);
+					SandwiredUI.DrawSectionHeader(title, topLeft, width, true);
 					pos = UI.PrevBounds.BottomLeft + Vector2.down * 1f;
 				}
 
@@ -89,8 +89,8 @@ namespace DLS.Graphics
 				bool png = UI.Button("SCREENSHOT (.png)", theme.ButtonTheme, pos, size, isViewedChip || string.IsNullOrEmpty(chipName), false, false, Anchor.TopLeft);
 				pos = UI.PrevBounds.BottomLeft + Vector2.down * (gap * 2);
 
-				JangsUI.DrawLabel(statusLine1 ?? string.Empty, pos + Vector2.down * 0.6f, false, 0.62f, statusColour);
-				JangsUI.DrawLabel(Shorten(statusLine2, MobileUI.IsActive ? 48 : 64), pos + Vector2.down * 1.9f, false, 0.55f, JangsUI.DimText);
+				SandwiredUI.DrawLabel(statusLine1 ?? string.Empty, pos + Vector2.down * 0.6f, false, 0.62f, statusColour);
+				SandwiredUI.DrawLabel(Shorten(statusLine2, MobileUI.IsActive ? 48 : 64), pos + Vector2.down * 1.9f, false, 0.55f, SandwiredUI.DimText);
 				pos += Vector2.down * 3f;
 
 				bool share = false;
@@ -152,12 +152,12 @@ namespace DLS.Graphics
 			}
 		}
 
-		// Reports where an export went; on Android it is also copied to Download/JANGS.
+		// Reports where an export went; on Android it is also copied to Download/Sandwired.
 		static void ReportExport(string message, string path, string mimeType)
 		{
 			if (AndroidExports.Publish(path, mimeType, out string error))
 			{
-				SetStatus(message + " Find it in " + AndroidExports.FolderName + ".", Path.GetFileName(path), JangsUI.Accent);
+				SetStatus(message + " Find it in " + AndroidExports.FolderName + ".", Path.GetFileName(path), SandwiredUI.Accent);
 			}
 			else if (error != null)
 			{
@@ -165,7 +165,7 @@ namespace DLS.Graphics
 			}
 			else
 			{
-				SetStatus(message, path, JangsUI.Accent);
+				SetStatus(message, path, SandwiredUI.Accent);
 			}
 		}
 

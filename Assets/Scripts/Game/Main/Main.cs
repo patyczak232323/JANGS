@@ -16,9 +16,9 @@ namespace DLS.Game
 		public static readonly Version DLSVersion_EarliestCompatible = new(2, 0, 0);
 		public const string LastUpdatedString = "5 May 2025";
 
-		// JANGS application branding/version. Keep DLSVersion above for legacy project-format compatibility.
-		public const string JangsVersion = "1.1.0";
-		public const string JangsLastUpdatedString = "16 Dec 2026";
+		// Sandwired application branding/version. Keep DLSVersion above for legacy project-format compatibility.
+		public const string SandwiredVersion = "1.1.0";
+		public const string SandwiredLastUpdatedString = "16 Dec 2026";
 		public static AppSettings ActiveAppSettings;
 
 		public static Project ActiveProject { get; private set; }
@@ -37,7 +37,7 @@ namespace DLS.Game
 			SpeedTest.StartFromCommandLine();
 		}
 
-		// Copies the example projects that come with JANGS (Assets/Resources/BundledProjects)
+		// Copies the example projects that come with Sandwired (Assets/Resources/BundledProjects)
 		// into the projects folder the first time this version runs, and brings examples from an
 		// older version up to date (see BundledProjectInstaller.Update).
 		static void InstallBundledProjects()

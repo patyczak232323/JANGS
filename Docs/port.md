@@ -2,13 +2,13 @@
 
 *Po polsku: [port.pl.md](port.pl.md)*
 
-A PORT chip connects a circuit to programs running on the same computer. While a circuit with a PORT chip is open, JANGS listens for TCP connections on `127.0.0.1` at the chip's port number. Any program that can open a TCP connection (Python, a terminal, your own emulator or assembler) can connect and exchange plain bytes with the circuit. There is no protocol on top: one byte the circuit sends is one byte the program receives, and the other way round.
+A PORT chip connects a circuit to programs running on the same computer. While a circuit with a PORT chip is open, Sandwired listens for TCP connections on `127.0.0.1` at the chip's port number. Any program that can open a TCP connection (Python, a terminal, your own emulator or assembler) can connect and exchange plain bytes with the circuit. There is no protocol on top: one byte the circuit sends is one byte the program receives, and the other way round.
 
 PORT is in the BASIC collection. It works in the Windows, Linux and Android versions. In the browser version it does nothing, because a web page cannot listen for connections.
 
 ## Setting the port number
 
-Right-click the chip and choose **Edit**. The number starts at 5050 and can be anything from 1024 to 65535 (lower numbers belong to the system). With the chip selected, the DETAILS panel on the right shows how the port is doing: waiting for a program, how many programs are connected, or that another program already uses the number. In the last case JANGS keeps trying every second and opens the port as soon as the number is free.
+Right-click the chip and choose **Edit**. The number starts at 5050 and can be anything from 1024 to 65535 (lower numbers belong to the system). With the chip selected, the DETAILS panel on the right shows how the port is doing: waiting for a program, how many programs are connected, or that another program already uses the number. In the last case Sandwired keeps trying every second and opens the port as soon as the number is free.
 
 Only programs on the same computer can connect: the port is opened on `127.0.0.1`, never on the network.
 
@@ -59,9 +59,9 @@ A small echo test: connect DATA to SEND, READY to both WRITE and READ, and a CLO
 
 ## Ideas
 
-- A terminal for a computer built in JANGS: keyboard bytes in, characters out.
+- A terminal for a computer built in Sandwired: keyboard bytes in, characters out.
 - A debugger or memory viewer written in Python that talks to your CPU.
-- Linking two JANGS windows (or two circuits) through a small relay program.
+- Linking two Sandwired windows (or two circuits) through a small relay program.
 - Feeding test data to a circuit and checking its answers from a script.
 
 ## For developers

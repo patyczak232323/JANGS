@@ -150,7 +150,7 @@ namespace DLS.Graphics
 				AddSpacing();
 				// Draw current simulation speed
 				Vector2 tickLabelRight = MenuHelper.DrawLabelSectionOfLabelInputPair(labelPosCurr, entrySize, "Clock speed now (Hz)", labelCol * 0.75f, true);
-				UI.DrawPanel(tickLabelRight, settingFieldSize, JangsUI.Surface, Anchor.CentreRight);
+				UI.DrawPanel(tickLabelRight, settingFieldSize, SandwiredUI.Surface, Anchor.CentreRight);
 				UI.DrawText(currentSimSpeedString, theme.FontBold, theme.FontSizeRegular, tickLabelRight + new Vector2(inputTextPad - settingFieldSize.x, 0), Anchor.TextCentreLeft, currentSimSpeedStringColour);
 
 				// Draw cancel/confirm buttons
@@ -203,7 +203,7 @@ namespace DLS.Graphics
 			void DrawHeader(string text)
 			{
 				labelPosCurr.y -= 0.45f;
-				Bounds2D header = JangsUI.DrawSectionHeader(text.TrimEnd(':'), labelPosCurr, menuWidth);
+				Bounds2D header = SandwiredUI.DrawSectionHeader(text.TrimEnd(':'), labelPosCurr, menuWidth);
 				labelPosCurr = header.BottomLeft + Vector2.down * entrySpacing;
 			}
 
@@ -342,7 +342,7 @@ namespace DLS.Graphics
 				"Clock now (Hz)",
 				labelCol * 0.75f,
 				true);
-			UI.DrawPanel(currentRight, new Vector2(fieldWidth, mobileEntrySize.y), JangsUI.Surface, Anchor.CentreRight);
+			UI.DrawPanel(currentRight, new Vector2(fieldWidth, mobileEntrySize.y), SandwiredUI.Surface, Anchor.CentreRight);
 			UI.DrawText(
 				currentSimSpeedString,
 				theme.FontBold,
@@ -401,7 +401,7 @@ namespace DLS.Graphics
 
 			void DrawMobileHeader(string text, ref Vector2 pos, float width)
 			{
-				Bounds2D header = JangsUI.DrawSectionHeader(text, pos, width);
+				Bounds2D header = SandwiredUI.DrawSectionHeader(text, pos, width);
 				pos = header.BottomLeft + Vector2.down * 0.55f;
 			}
 

@@ -6,7 +6,7 @@ using DLS.Description;
 
 namespace DLS.SaveSystem
 {
-	// Example projects that come with JANGS. Their files live in
+	// Example projects that come with Sandwired. Their files live in
 	// Assets/Resources/BundledProjects/<name> (ProjectDescription.json, Chips/*.json and
 	// Programs/*.txt: programs for the ROMs). They are made by Tools/ExampleBuilder.
 	public static class BundledProjectInstaller
@@ -23,7 +23,7 @@ namespace DLS.SaveSystem
 			("Computer", "e06efaed18c91d56")
 		};
 
-		// A short fingerprint of an example's files. A version of JANGS with a changed example
+		// A short fingerprint of an example's files. A version of Sandwired with a changed example
 		// has a different one, which is how a player's copy is known to be out of date.
 		public static string Stamp(string projectJson, IEnumerable<string> chipJsons, IEnumerable<(string fileName, string text)> programs = null)
 		{
@@ -71,7 +71,7 @@ namespace DLS.SaveSystem
 		}
 
 		// Brings an example the player already has up to the version that comes with this
-		// JANGS. A copy the player never changed goes to the deleted projects (it can be got
+		// Sandwired. A copy the player never changed goes to the deleted projects (it can be got
 		// back from there); a changed one stays, renamed "<name> (old)" (the word is given, so it
 		// can be in the player's language), and that name is returned. An example the player deleted is left deleted: the start screen
 		// brings the new one back when it is clicked.

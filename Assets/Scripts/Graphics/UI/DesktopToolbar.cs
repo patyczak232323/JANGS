@@ -89,11 +89,11 @@ namespace DLS.Graphics
 			float lineX = x;
 			// Inside a chip: the way in from the chip being edited, e.g. "Cpu8Computer > Cpu8".
 			string first = viewingInside ? string.Join(" > ", project.chipViewStack.Reverse().Select(c => c.ChipName)) + "  •  view only" : project.description.ProjectName;
-			lineX = DrawSegment(first, lineX, x + width, lineY, lineScale, JangsUI.DimText);
+			lineX = DrawSegment(first, lineX, x + width, lineY, lineScale, SandwiredUI.DimText);
 
-			if (!viewingInside && JangsUI.ActiveChipHasUnsavedChanges(project))
+			if (!viewingInside && SandwiredUI.ActiveChipHasUnsavedChanges(project))
 			{
-				lineX = DrawSegment("  •  NOT SAVED", lineX, x + width, lineY, lineScale, JangsUI.UnsavedText);
+				lineX = DrawSegment("  •  NOT SAVED", lineX, x + width, lineY, lineScale, SandwiredUI.UnsavedText);
 			}
 
 			if (project.simPaused)
@@ -102,7 +102,7 @@ namespace DLS.Graphics
 				string paused = breakpoint == null
 					? $"  •  PAUSED, STEP {project.simPausedSingleStepCounter}"
 					: $"  •  BREAKPOINT: {breakpoint.ToUpperInvariant()}";
-				DrawSegment(paused, lineX, x + width, lineY, lineScale, breakpoint == null ? JangsUI.PausedText : Color.yellow);
+				DrawSegment(paused, lineX, x + width, lineY, lineScale, breakpoint == null ? SandwiredUI.PausedText : Color.yellow);
 			}
 		}
 
@@ -208,7 +208,7 @@ namespace DLS.Graphics
 
 			x -= ZoomLabelWidth;
 			string zoom = Mathf.RoundToInt(CameraController.ZoomPercent) + "%";
-			DesktopTheme.Text(zoom, new Vector2(x + ZoomLabelWidth / 2, UI.Height - DesktopLayout.TopBarHeight / 2), DesktopTheme.SmallTextScale * 1.1f, JangsUI.SecondaryText, Anchor.TextCentre);
+			DesktopTheme.Text(zoom, new Vector2(x + ZoomLabelWidth / 2, UI.Height - DesktopLayout.TopBarHeight / 2), DesktopTheme.SmallTextScale * 1.1f, SandwiredUI.SecondaryText, Anchor.TextCentre);
 
 			x -= IconWidth;
 			if (DesktopTheme.IconButton(null, MobileIcon.Minus, theme, new Vector2(x, y), new Vector2(IconWidth, h)))
@@ -227,10 +227,10 @@ namespace DLS.Graphics
 
 			Bounds2D search = UI.PrevBounds;
 			bool enabled = UIDrawer.ActiveMenu is UIDrawer.MenuType.None or UIDrawer.MenuType.BottomBarMenuPopup;
-			Color textCol = enabled ? JangsUI.DimText : new Color(1, 1, 1, 0.3f);
+			Color textCol = enabled ? SandwiredUI.DimText : new Color(1, 1, 1, 0.3f);
 			MobileTheme.DrawIcon(MobileIcon.Search, search.CentreLeft + Vector2.right * 1.1f, 0.95f, textCol);
 			DesktopTheme.Text("Search", search.CentreLeft + Vector2.right * 2.1f, DesktopTheme.SmallTextScale * 1.1f, textCol);
-			DesktopTheme.Text(Shortcut(ShortcutAction.CommandPalette), search.CentreRight + Vector2.left * 0.7f, DesktopTheme.SmallTextScale, JangsUI.DimText, Anchor.TextCentreRight);
+			DesktopTheme.Text(Shortcut(ShortcutAction.CommandPalette), search.CentreRight + Vector2.left * 0.7f, DesktopTheme.SmallTextScale, SandwiredUI.DimText, Anchor.TextCentreRight);
 			UI.OverridePreviousBounds(search);
 			DesktopTheme.Hint("Find a part or a command");
 			return x;

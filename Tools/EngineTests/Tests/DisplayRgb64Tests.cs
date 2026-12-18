@@ -17,7 +17,7 @@ namespace DLS.Tests
 		const string ScreenName = "RGB DISPLAY 64";
 
 		[TearDown]
-		public void TearDown() => JangsEngine.Reset();
+		public void TearDown() => SandwiredEngine.Reset();
 
 		static TestCircuit BuildScreenCircuit()
 		{

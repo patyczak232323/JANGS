@@ -1,8 +1,8 @@
-# How the JANGS simulator works
+# How the Sandwired simulator works
 
 This page is for people who want the details. For an overview, see the [README](../README.md).
 
-Everything lives in `Assets/Scripts/Simulation`; the editor talks to it only through `JangsEngine`.
+Everything lives in `Assets/Scripts/Simulation`; the editor talks to it only through `SandwiredEngine`.
 
 ## The netlist
 
@@ -61,7 +61,7 @@ How the interpreter is checked:
 - every combinational chip of the example projects, plus a chip that uses every primitive the compilers support, is compiled both ways and both programs get the same random signals (tri-state flags and constants included), compared slot by slot;
 - the settling executor and a full-sweep executor of the same program run side by side on random input sequences, compared after every step: outputs, convergence, sweep count and the state of every gate, including a ring oscillator that never settles;
 - feedback chips are compared against the gate-level engine (the accelerator equivalence and CPU tests);
-- the whole test suite runs a second time with every program interpreted (`JANGS_FORCE_INTERPRETER=1`);
+- the whole test suite runs a second time with every program interpreted (`SANDWIRED_FORCE_INTERPRETER=1`);
 - the tests themselves were checked by deliberately breaking each operation of the interpreter and each step of the settling logic, one at a time: every break makes them fail, except one change that turned out to give identical results anyway (treating a state that did not converge as settled: the operations still marked from its last sweep are exactly the ones a full sweep would change).
 
 ## Threads
@@ -90,7 +90,7 @@ The engine tests in `Tools/EngineTests` include benchmarks of the bundled projec
 
 ```bash
 dotnet test Tools/EngineTests --filter "Category!=Benchmark"                                # tests
-JANGS_FORCE_INTERPRETER=1 dotnet test Tools/EngineTests --filter "Category!=Benchmark"    # same, on the IL2CPP path
+SANDWIRED_FORCE_INTERPRETER=1 dotnet test Tools/EngineTests --filter "Category!=Benchmark"    # same, on the IL2CPP path
 dotnet test Tools/EngineTests --filter "Category=Benchmark"                                 # benchmarks
 ```
 

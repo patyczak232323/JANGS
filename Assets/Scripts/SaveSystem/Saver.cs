@@ -14,7 +14,7 @@ namespace DLS.SaveSystem
 			WriteToFile(data, SavePaths.AppSettingsPath);
 		}
 
-		// updateSaveTime is false when JANGS rewrites a closed project on the user's
+		// updateSaveTime is false when Sandwired rewrites a closed project on the user's
 		// behalf (e.g. a global chip rename), so the project list keeps its real order.
 		public static void SaveProjectDescription(ProjectDescription projectDescription, bool updateSaveTime = true)
 		{

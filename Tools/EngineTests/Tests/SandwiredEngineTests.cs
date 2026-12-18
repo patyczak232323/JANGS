@@ -7,12 +7,12 @@ using static DLS.Tests.ChipBuilder;
 namespace DLS.Tests
 {
 	// Gate-level tests that run the real C# runtime (DeterministicSimulator, JIT, LUT cache)
-	// through JangsEngine. Tools/SimulationRegression models the same rules in Python;
+	// through SandwiredEngine. Tools/SimulationRegression models the same rules in Python;
 	// these tests check that the shipped engine actually follows them.
-	public class JangsEngineTests
+	public class SandwiredEngineTests
 	{
 		[TearDown]
-		public void TearDown() => JangsEngine.Reset();
+		public void TearDown() => SandwiredEngine.Reset();
 
 		[Test]
 		public void NandTruthTable()

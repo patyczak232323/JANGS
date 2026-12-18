@@ -43,7 +43,7 @@ namespace DLS.Game
 			bool preview = Array.Exists(Environment.GetCommandLineArgs(), a => string.Equals(a, "-mobile-ui", StringComparison.OrdinalIgnoreCase));
 			if (!IsAndroid && !preview) return;
 
-			GameObject go = new("JANGS Mobile Runtime");
+			GameObject go = new("Sandwired Mobile Runtime");
 			DontDestroyOnLoad(go);
 			instance = go.AddComponent<MobileRuntime>();
 		}

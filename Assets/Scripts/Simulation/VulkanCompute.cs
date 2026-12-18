@@ -1,5 +1,5 @@
 #if !UNITY_5_3_OR_NEWER || UNITY_EDITOR || UNITY_STANDALONE
-#define JANGS_VULKAN
+#define SANDWIRED_VULKAN
 #endif
 
 using System;
@@ -59,7 +59,7 @@ namespace DLS.Simulation
 		}
 
 		// One pass of a run: the program with its constant 1 set to Constant, in Groups work groups.
-		// Outside JANGS_VULKAN: GpuSweepEngine builds runs on every platform (Android, WebGL).
+		// Outside SANDWIRED_VULKAN: GpuSweepEngine builds runs on every platform (Android, WebGL).
 		public readonly struct Pass
 		{
 			public readonly int Constant;
@@ -72,7 +72,7 @@ namespace DLS.Simulation
 			}
 		}
 
-#if JANGS_VULKAN
+#if SANDWIRED_VULKAN
 		// ---- Vulkan's structures (vulkan_core.h) ----
 		[StructLayout(LayoutKind.Sequential)] struct ApplicationInfo { public int Type; public IntPtr Next; public IntPtr Name; public uint Version; public IntPtr Engine; public uint EngineVersion; public uint ApiVersion; }
 		[StructLayout(LayoutKind.Sequential)] struct InstanceInfo { public int Type; public IntPtr Next; public uint Flags; public IntPtr Application; public uint LayerCount; public IntPtr Layers; public uint ExtensionCount; public IntPtr Extensions; }
@@ -248,7 +248,7 @@ namespace DLS.Simulation
 				InstanceInfo info = new()
 				{
 					Type = 1,
-					Application = arena.Add(new ApplicationInfo { Type = 0, Name = arena.Text("JANGS"), ApiVersion = 1u << 22 })
+					Application = arena.Add(new ApplicationInfo { Type = 0, Name = arena.Text("Sandwired"), ApiVersion = 1u << 22 })
 				};
 				Check(createInstance(ref info, IntPtr.Zero, out instance), "vkCreateInstance");
 			}
@@ -260,7 +260,7 @@ namespace DLS.Simulation
 			Check(enumerate(instance, ref count, handles), "vkEnumeratePhysicalDevices");
 
 			// Vulkan can also run on the processor; that is only useful to test without a graphics card.
-			bool anyDevice = Environment.GetEnvironmentVariable("JANGS_GPU_ANY_DEVICE") == "1";
+			bool anyDevice = Environment.GetEnvironmentVariable("SANDWIRED_GPU_ANY_DEVICE") == "1";
 			const int processor = 4;
 
 			List<Device> found = new();

@@ -63,12 +63,12 @@ namespace DLS.Graphics
 
 		static int selectedProjectIndex;
 
-		static readonly string versionString = $"v{Main.JangsVersion}  \u2022  {Main.JangsLastUpdatedString}";
+		static readonly string versionString = $"v{Main.SandwiredVersion}  \u2022  {Main.SandwiredLastUpdatedString}";
 		static string SelectedProjectName => allProjectDescriptions[selectedProjectIndex].ProjectName;
 
 		public static void Draw()
 		{
-			JangsEngine.UpdatePaused();
+			SandwiredEngine.UpdatePaused();
 			
 			if (KeyboardShortcuts.CancelShortcutTriggered && activePopup == PopupKind.None)
 			{
@@ -82,7 +82,7 @@ namespace DLS.Graphics
 				}
 			}
 
-			UI.DrawFullscreenPanel(JangsUI.Screen);
+			UI.DrawFullscreenPanel(SandwiredUI.Screen);
 
 			using (UI.BeginDisabledScope(activePopup != PopupKind.None))
 			{
@@ -144,11 +144,14 @@ namespace DLS.Graphics
 
 			// The logo's square has room round the chip for its pins, so it is placed by the chip.
 			const float logoSize = 6.2f;
-			Vector2 logoCentre = new(1.6f + logoSize * JangsLogo.DrawnFraction / 2, UI.Height - 5f);
-			JangsLogo.Draw(logoCentre, logoSize);
-			Vector2 titlePos = new(logoCentre.x + logoSize * JangsLogo.DrawnFraction / 2 + 1.1f, logoCentre.y + 0.5f);
-			UI.DrawText("JANGS", FontType.Born2bSporty, 3.6f, titlePos, Anchor.TextCentreLeft, Color.white);
-			DesktopTheme.Text("logic simulator", titlePos + Vector2.down * 2.15f, 0.42f, JangsUI.DimText);
+			Vector2 logoCentre = new(1.6f + logoSize * SandwiredLogo.DrawnFraction / 2, UI.Height - 5f);
+			SandwiredLogo.Draw(logoCentre, logoSize);
+			Vector2 titlePos = new(logoCentre.x + logoSize * SandwiredLogo.DrawnFraction / 2 + 1.1f, logoCentre.y + 0.5f);
+			// The title is shrunk if needed to stay inside the sidebar.
+			float titleWidth = UI.CalculateTextSize("SANDWIRED", 3.6f, FontType.Born2bSporty).x;
+			float titleSize = Mathf.Min(3.6f, 3.6f * (SidebarWidth - 0.8f - titlePos.x) / titleWidth);
+			UI.DrawText("SANDWIRED", FontType.Born2bSporty, titleSize, titlePos, Anchor.TextCentreLeft, Color.white);
+			DesktopTheme.Text("logic simulator", titlePos + Vector2.down * 2.15f, 0.42f, SandwiredUI.DimText);
 
 			float y = UI.Height - 11;
 			if (SidebarItem("PROJECTS", activeMenuScreen == MenuScreen.Main, ref y)) BackToMain();
@@ -160,7 +163,7 @@ namespace DLS.Graphics
 			DrawUpdateStatus(ref y);
 			y = 5.2f;
 			if (SidebarItem("QUIT", false, ref y)) Quit();
-			DesktopTheme.Text(versionString, new Vector2(1.6f, 1.2f), 0.42f, JangsUI.DimText);
+			DesktopTheme.Text(versionString, new Vector2(1.6f, 1.2f), 0.42f, SandwiredUI.DimText);
 
 			if (activePopup != PopupKind.None) return;
 			if (KeyboardShortcuts.MainMenu_NewProjectShortcutTriggered) StartNewProject();
@@ -174,10 +177,10 @@ namespace DLS.Graphics
 			const float height = 2.9f;
 			ButtonTheme theme = DesktopTheme.Quiet;
 			theme.buttonCols.normal = current ? MobileTheme.CardCol : MobileTheme.BarCol;
-			theme.textCols.normal = current ? Color.white : JangsUI.SecondaryText;
+			theme.textCols.normal = current ? Color.white : SandwiredUI.SecondaryText;
 			Vector2 topLeft = new(0.8f, y);
 			bool pressed = UI.Button(label, theme, topLeft, new Vector2(SidebarWidth - 1.6f, height), true, false, false, Anchor.TopLeft, true, 1.2f);
-			if (current) UI.DrawRoundedPanel(topLeft + new Vector2(0, -0.6f), new Vector2(0.26f, height - 1.2f), JangsUI.Gold, Anchor.TopLeft, 0.13f);
+			if (current) UI.DrawRoundedPanel(topLeft + new Vector2(0, -0.6f), new Vector2(0.26f, height - 1.2f), SandwiredUI.Gold, Anchor.TopLeft, 0.13f);
 			y -= height + 0.35f;
 			return pressed;
 		}
@@ -202,7 +205,7 @@ namespace DLS.Graphics
 			List<string> lines = DesktopTheme.Wrap(status, SidebarWidth - 3.2f, 0.42f);
 			for (int i = lines.Count - 1; i >= 0; i--, lineY += 1.3f)
 			{
-				DesktopTheme.Text(lines[i], new Vector2(1.6f, lineY), 0.42f, available ? JangsUI.Gold : JangsUI.DimText);
+				DesktopTheme.Text(lines[i], new Vector2(1.6f, lineY), 0.42f, available ? SandwiredUI.Gold : SandwiredUI.DimText);
 			}
 		}
 
@@ -210,7 +213,7 @@ namespace DLS.Graphics
 		static void DrawScreenTitle(string title, string subtitle)
 		{
 			DesktopTheme.Text(title, new Vector2(ContentLeft, ContentTop - 0.9f), 1.25f, Color.white, Anchor.TextCentreLeft, true);
-			DesktopTheme.Text(subtitle, new Vector2(ContentLeft, ContentTop - 3.2f), 0.52f, JangsUI.DimText);
+			DesktopTheme.Text(subtitle, new Vector2(ContentLeft, ContentTop - 3.2f), 0.52f, SandwiredUI.DimText);
 		}
 
 		static void StartNewProject()
@@ -244,7 +247,7 @@ namespace DLS.Graphics
 			activeMenuScreen = MenuScreen.KeyBindings;
 		}
 
-		// The examples that come with JANGS, with a line on what each one is.
+		// The examples that come with Sandwired, with a line on what each one is.
 		static readonly (string name, string about)[] examples =
 		{
 			("Basics", "from NAND gates to adders, flip-flops and counters"),
@@ -259,11 +262,11 @@ namespace DLS.Graphics
 			get
 			{
 				ScrollViewTheme theme = DrawSettings.ActiveUITheme.ScrollTheme;
-				theme.backgroundCol = JangsUI.Screen;
-				theme.scrollBarColBackground = JangsUI.Screen;
+				theme.backgroundCol = SandwiredUI.Screen;
+				theme.scrollBarColBackground = SandwiredUI.Screen;
 				theme.scrollBarColNormal = MobileTheme.LineCol;
 				theme.scrollBarColHover = DrawSettings.ActiveUITheme.ScrollTheme.scrollBarColNormal;
-				theme.scrollBarColInactive = JangsUI.Screen;
+				theme.scrollBarColInactive = SandwiredUI.Screen;
 				theme.scrollBarWidth = 0.6f;
 				theme.padding = 0;
 				return theme;
@@ -303,7 +306,7 @@ namespace DLS.Graphics
 
 			if (!any)
 			{
-				DesktopTheme.Text("None yet. Start one with New project, or look into an example.", topLeft + new Vector2(1.2f, -1.4f), 0.56f, JangsUI.DimText);
+				DesktopTheme.Text("None yet. Start one with New project, or look into an example.", topLeft + new Vector2(1.2f, -1.4f), 0.56f, SandwiredUI.DimText);
 				UI.OverridePreviousBounds(Bounds2D.CreateFromTopLeftAndSize(topLeft, new Vector2(width, 2.6f)));
 				topLeft.y -= 2.6f;
 			}
@@ -329,7 +332,7 @@ namespace DLS.Graphics
 
 			void Heading(string text)
 			{
-				DesktopTheme.Text(text, topLeft + new Vector2(0.2f, -headingHeight / 2), 0.5f, JangsUI.Gold, Anchor.TextCentreLeft, true);
+				DesktopTheme.Text(text, topLeft + new Vector2(0.2f, -headingHeight / 2), 0.5f, SandwiredUI.Gold, Anchor.TextCentreLeft, true);
 				UI.OverridePreviousBounds(Bounds2D.CreateFromTopLeftAndSize(topLeft, new Vector2(width, headingHeight)));
 				topLeft.y -= headingHeight;
 			}
@@ -398,8 +401,8 @@ namespace DLS.Graphics
 
 			float left = row.Left + ProjectRowPad;
 			textWidth -= ProjectRowPad * 2 + 1;
-			DesktopTheme.Text(DesktopTheme.Fit(name, textWidth, 0.78f, true), new Vector2(left, row.Centre.y + 0.75f), 0.78f, enabled ? Color.white : JangsUI.DimText, Anchor.TextCentreLeft, true);
-			DesktopTheme.Text(DesktopTheme.Fit(about, textWidth, 0.5f), new Vector2(left, row.Centre.y - 0.95f), 0.5f, warn ? JangsUI.Gold : JangsUI.DimText);
+			DesktopTheme.Text(DesktopTheme.Fit(name, textWidth, 0.78f, true), new Vector2(left, row.Centre.y + 0.75f), 0.78f, enabled ? Color.white : SandwiredUI.DimText, Anchor.TextCentreLeft, true);
+			DesktopTheme.Text(DesktopTheme.Fit(about, textWidth, 0.5f), new Vector2(left, row.Centre.y - 0.95f), 0.5f, warn ? SandwiredUI.Gold : SandwiredUI.DimText);
 			UI.OverridePreviousBounds(row);
 			return pressed;
 		}
@@ -547,7 +550,7 @@ namespace DLS.Graphics
 			control = Row("Resolution", resEnabled ? "The size of the window." : "Turn full screen off to choose.");
 			int resIndex = UI.GetWheelSelectorState(ID_DisplayResolutionWheel).index;
 			if (resEnabled) resIndex = UI.WheelSelector(ID_DisplayResolutionWheel, ResolutionNames, control, wheelSize, wheel, Anchor.CentreRight);
-			else DesktopTheme.Text(ResolutionToString(Main.FullScreenResolution), control + Vector2.left * 0.4f, 0.66f, JangsUI.DimText, Anchor.TextCentreRight);
+			else DesktopTheme.Text(ResolutionToString(Main.FullScreenResolution), control + Vector2.left * 0.4f, 0.66f, SandwiredUI.DimText, Anchor.TextCentreRight);
 			EditedAppSettings.ResolutionX = Resolutions[resIndex].x;
 			EditedAppSettings.ResolutionY = Resolutions[resIndex].y;
 
@@ -582,7 +585,7 @@ namespace DLS.Graphics
 				}
 			}
 
-			control = Row("Check for new versions", "Looks for a newer version when JANGS starts.");
+			control = Row("Check for new versions", "Looks for a newer version when Sandwired starts.");
 			EditedAppSettings.DisableUpdateCheck = UI.WheelSelector(EditedAppSettings.DisableUpdateCheck ? 0 : 1, SettingsWheelVSyncOptions, control, wheelSize, wheel, Anchor.CentreRight) == 0;
 
 			float resultsHeight = 2.3f + 2 * RowHeight + 0.6f;
@@ -593,7 +596,7 @@ namespace DLS.Graphics
 				y = Section("SPEED TEST", 2, y);
 				for (int i = 0; i < speedLines.Length; i++)
 				{
-					DesktopTheme.Text(speedLines[i].TrimEnd('\r'), new Vector2(left + 1.2f, top - 2.9f - i * 1.2f * DesktopTheme.RowZoom / 1.18f), 0.46f, JangsUI.SecondaryText);
+					DesktopTheme.Text(speedLines[i].TrimEnd('\r'), new Vector2(left + 1.2f, top - 2.9f - i * 1.2f * DesktopTheme.RowZoom / 1.18f), 0.46f, SandwiredUI.SecondaryText);
 				}
 			}
 
@@ -618,7 +621,7 @@ namespace DLS.Graphics
 				const float titleHeight = 2.3f;
 				float height = titleHeight + rows * RowHeight + 0.6f;
 				UI.DrawRoundedPanel(new Vector2(left, top), new Vector2(width, height), MobileTheme.PanelCol, Anchor.TopLeft, 0.45f);
-				DesktopTheme.Text(title, new Vector2(left + 1.2f, top - titleHeight / 2 - 0.1f), 0.5f, JangsUI.Gold, Anchor.TextCentreLeft, true);
+				DesktopTheme.Text(title, new Vector2(left + 1.2f, top - titleHeight / 2 - 0.1f), 0.5f, SandwiredUI.Gold, Anchor.TextCentreLeft, true);
 				rowTop = top - titleHeight;
 				return top - height - 0.9f;
 			}
@@ -630,7 +633,7 @@ namespace DLS.Graphics
 				float centreY = rowTop - RowHeight / 2;
 				bool hasAbout = !string.IsNullOrEmpty(about);
 				DesktopTheme.Text(label, new Vector2(left + 1.2f, centreY + (hasAbout ? 0.62f * DesktopTheme.RowZoom / 1.18f : 0)), 0.74f, Color.white);
-				if (hasAbout) DesktopTheme.Text(about, new Vector2(left + 1.2f, centreY - 0.75f * DesktopTheme.RowZoom / 1.18f), 0.48f, JangsUI.DimText);
+				if (hasAbout) DesktopTheme.Text(about, new Vector2(left + 1.2f, centreY - 0.75f * DesktopTheme.RowZoom / 1.18f), 0.48f, SandwiredUI.DimText);
 				rowTop -= RowHeight;
 				return new Vector2(right, centreY);
 			}
@@ -790,7 +793,7 @@ namespace DLS.Graphics
 					_ => "PROJECT"
 				};
 				Vector2 headerTopLeft = new(UI.Centre.x - inputFieldSize.x / 2f, UI.Centre.y + inputFieldSize.y / 2f + 3.2f);
-				JangsUI.DrawSectionHeader(popupTitle, headerTopLeft, inputFieldSize.x, true);
+				SandwiredUI.DrawSectionHeader(popupTitle, headerTopLeft, inputFieldSize.x, true);
 
 				InputFieldState state = UI.InputField(ID_ProjectNameInput, inputTheme, UI.Centre, inputFieldSize, "", Anchor.Centre, padding.x, projectNameValidator, true);
 
@@ -869,12 +872,12 @@ namespace DLS.Graphics
 			{
 				Draw.ID panelID = UI.ReservePanel();
 				const float deleteWidth = 42f;
-				JangsUI.DrawSectionHeader("DELETE PROJECT", UI.Centre + new Vector2(-deleteWidth / 2f, 6.2f), deleteWidth, true);
+				SandwiredUI.DrawSectionHeader("DELETE PROJECT", UI.Centre + new Vector2(-deleteWidth / 2f, 6.2f), deleteWidth, true);
 				UI.DrawText($"Delete {SelectedProjectName}?", theme.FontRegular, theme.FontSizeRegular * 0.82f, UI.Centre, Anchor.Centre, Color.yellow);
 
 				Vector2 buttonTopLeft = new(UI.Centre.x - deleteWidth / 2f, UI.PrevBounds.Bottom - 1.5f);
 				MenuHelper.CancelConfirmResult result = MenuHelper.DrawCancelConfirmButtons(buttonTopLeft, deleteWidth, true, false, confirmLabel: "DELETE", danger: true);
-				UI.ModifyPanel(panelID, UI.GetCurrentBoundsScope().Centre, UI.GetCurrentBoundsScope().Size + Vector2.one * 2, JangsUI.SurfaceRaised);
+				UI.ModifyPanel(panelID, UI.GetCurrentBoundsScope().Centre, UI.GetCurrentBoundsScope().Size + Vector2.one * 2, SandwiredUI.SurfaceRaised);
 
 				if (result == MenuHelper.CancelConfirmResult.Cancel || KeyboardShortcuts.CancelShortcutTriggered)
 				{
@@ -892,17 +895,17 @@ namespace DLS.Graphics
 
 		static void DrawAboutScreen()
 		{
-			DrawScreenTitle("ABOUT", $"JANGS {Main.JangsVersion}, {Main.JangsLastUpdatedString}");
+			DrawScreenTitle("ABOUT", $"Sandwired {Main.SandwiredVersion}, {Main.SandwiredLastUpdatedString}");
 
 			string[] lines =
 			{
 				"A digital logic simulator: start with NAND gates and build up to a computer.",
 				"",
-				"JANGS and its simulation engine: @patyczak232323",
+				"Sandwired and its simulation engine: @patyczak232323",
 				"Based on Digital Logic Sim by Sebastian Lague. The original editor, project",
 				"format and UI foundation are kept under the MIT License.",
 				"",
-				"JANGS simulates in its own way: the same circuit always does the same",
+				"Sandwired simulates in its own way: the same circuit always does the same",
 				"thing, but not always exactly what it does in Digital Logic Sim."
 			};
 
@@ -911,7 +914,7 @@ namespace DLS.Graphics
 			UI.DrawRoundedPanel(topLeft, new Vector2(62, lines.Length * lineHeight + 2.4f), MobileTheme.PanelCol, Anchor.TopLeft, 0.45f);
 			for (int i = 0; i < lines.Length; i++)
 			{
-				DesktopTheme.Text(lines[i], topLeft + new Vector2(1.6f, -2f - i * lineHeight), 0.62f, i == 0 ? Color.white : JangsUI.SecondaryText);
+				DesktopTheme.Text(lines[i], topLeft + new Vector2(1.6f, -2f - i * lineHeight), 0.62f, i == 0 ? Color.white : SandwiredUI.SecondaryText);
 			}
 		}
 

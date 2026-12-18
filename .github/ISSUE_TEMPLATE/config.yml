@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Play JANGS in the browser
-    url: https://patyczak232323.github.io/JANGS/play/
+  - name: Play Sandwired in the browser
+    url: https://patyczak232323.github.io/Sandwired/play/
     about: Try it without installing anything.
   - name: Report a security problem
-    url: https://github.com/patyczak232323/JANGS/security/advisories/new
+    url: https://github.com/patyczak232323/Sandwired/security/advisories/new
     about: Please report security problems privately, not in a public issue.

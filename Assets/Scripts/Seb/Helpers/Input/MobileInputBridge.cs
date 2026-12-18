@@ -9,7 +9,7 @@ namespace Seb.Helpers.InputHandling
 	}
 
 	/// <summary>
-	/// Bridge between JANGS's immediate-mode text controls and Android's native
+	/// Bridge between Sandwired's immediate-mode text controls and Android's native
 	/// TouchScreenKeyboard. Platform calls remain in MobileRuntime.
 	/// </summary>
 	public static class MobileInputBridge

@@ -17,7 +17,7 @@ namespace DLS.SaveSystem
 
 #if UNITY_WEBGL && !UNITY_EDITOR
 		[DllImport("__Internal")]
-		static extern void JangsSyncFS();
+		static extern void SandwiredSyncFS();
 #endif
 
 		public static void MarkDirty()
@@ -35,7 +35,7 @@ namespace DLS.SaveSystem
 
 			dirty = false;
 			lastFlush = now;
-			JangsSyncFS();
+			SandwiredSyncFS();
 #endif
 		}
 	}

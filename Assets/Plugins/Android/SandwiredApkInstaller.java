@@ -1,4 +1,4 @@
-package com.jangs.updater;
+package com.sandwired.updater;
 
 import android.app.Activity;
 import android.content.BroadcastReceiver;
@@ -14,7 +14,7 @@ import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-// Installs a downloaded JANGS APK over the running app with Android's PackageInstaller,
+// Installs a downloaded Sandwired APK over the running app with Android's PackageInstaller,
 // called from AppUpdater.cs. On Android 12 and newer an app may update itself without a
 // confirmation dialog once the user has allowed it to install apps (asked the first time);
 // otherwise Android shows its usual "Update this app?" dialog, which this class opens itself.
@@ -22,13 +22,13 @@ import java.io.OutputStream;
 //
 // getStatus() returns one of: "" (nothing yet), "copying", "committed", "confirm" (Android's
 // dialog is open), "installed", or "failed:<message>".
-public final class JangsApkInstaller {
-	static final String ACTION = "com.jangs.updater.INSTALL_STATUS";
+public final class SandwiredApkInstaller {
+	static final String ACTION = "com.sandwired.updater.INSTALL_STATUS";
 
 	static volatile String status = "";
 	static BroadcastReceiver receiver;
 
-	private JangsApkInstaller() {}
+	private SandwiredApkInstaller() {}
 
 	public static String getStatus() {
 		return status;
@@ -46,7 +46,7 @@ public final class JangsApkInstaller {
 					status = "failed:" + describe(e);
 				}
 			}
-		}, "JangsUpdateInstall").start();
+		}, "SandwiredUpdateInstall").start();
 	}
 
 	static void installNow(Context context, String apkPath) throws Exception {
@@ -62,7 +62,7 @@ public final class JangsApkInstaller {
 		int sessionId = installer.createSession(params);
 		PackageInstaller.Session session = installer.openSession(sessionId);
 		try {
-			try (InputStream in = new FileInputStream(apk); OutputStream out = session.openWrite("jangs.apk", 0, apk.length())) {
+			try (InputStream in = new FileInputStream(apk); OutputStream out = session.openWrite("sandwired.apk", 0, apk.length())) {
 				byte[] buffer = new byte[1 << 16];
 				int read;
 				while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);

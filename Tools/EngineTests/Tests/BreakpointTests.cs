@@ -12,7 +12,7 @@ namespace DLS.Tests
 		public void TearDown()
 		{
 			SimulationBreakpoints.Clear();
-			JangsEngine.Reset();
+			SandwiredEngine.Reset();
 		}
 
 		// Y = NOT A, built from one NAND with both inputs tied to A.
